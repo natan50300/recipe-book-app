@@ -6,12 +6,12 @@
   const SEED_KEY = 'recipe-book.seeded.v1';
 
   const TYPES = [
-    { name: 'עוגות', icon: '🎂' },
-    { name: 'עוגיות', icon: '🍪' },
-    { name: 'קינוחי בצק', icon: '🥐' },
-    { name: 'מאפים', icon: '🥧' },
-    { name: 'קינוחים קרים', icon: '🍮' },
-    { name: 'קינוחים חמים', icon: '🥣' },
+    { name: 'עוגות', icon: '🎂', img: 'images/cat-cakes.jpg' },
+    { name: 'עוגיות', icon: '🍪', img: 'images/cat-cookies.jpg' },
+    { name: 'קינוחי בצק', icon: '🥐', img: 'images/cat-dough.jpg' },
+    { name: 'מאפים', icon: '🥧', img: 'images/cat-pastries.jpg' },
+    { name: 'קינוחים קרים', icon: '🍮', img: 'images/cat-cold.jpg' },
+    { name: 'קינוחים חמים', icon: '🥣', img: 'images/cat-hot.jpg' },
     { name: 'אחר', icon: '✨' },
   ];
   const KOSHER = [
@@ -208,6 +208,7 @@
             <li>
               <a href="#/list?type=${encodeURIComponent(t.name)}">
                 <span class="num">${String(i + 1).padStart(2, '0')}</span>
+                ${t.img ? `<img class="cat-thumb" src="${t.img}" alt="" loading="lazy">` : ''}
                 <span class="name">${esc(t.name)}</span>
                 <span class="cnt">${count(r => r.type === t.name)}</span>
                 <span class="arr" aria-hidden="true">←</span>
