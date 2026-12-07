@@ -93,6 +93,7 @@
         'מוסיפים את החלמונים והמים ומערבבים היטב.',
         'מקציפים את החלבונים עם הסוכר עד לקצף יציב ונוצץ.',
         'מקפלים את הקצף לשוקולד בעדינות, בשלוש תוספות.',
+        'מערבבים בעדינות עד שהתערובת אחידה ומבריקה, ללא פסים בהירים.',
         'מחלקים לכוסות ומקררים [120].',
       ],
       notes: 'אפשר להגיש עם קצפת פרווה ונענועי נענע.',
@@ -119,7 +120,7 @@
         'מוסיפים את הקמח, הסודה והמלח ומערבבים עד לבצק אחיד.',
         'מוסיפים את שוקולד הצ׳יפס.',
         'יוצרים כדורים ומניחים על נייר אפייה במרווחים.',
-        'אופים ב-180 מעלות [12] עד שהקצוות מזהיבים.',
+        'אופים ב-180 מעלות [12] >> מוכנות כשהקצוות זהובים והמרכז עדיין רך מעט.',
       ],
       notes: 'הבצק טוב יותר אם נשאר במקרר חצי שעה לפני האפייה.',
     },
@@ -148,7 +149,9 @@
       servings: Number(r.servings) || 1,
       ingredients: Array.isArray(r.ingredients) ? r.ingredients.map(String) : [],
       steps: (Array.isArray(r.steps) ? r.steps : []).map(s =>
-        typeof s === 'string' ? { text: s, minutes: 0 } : { text: String(s.text || ''), minutes: Number(s.minutes) || 0 }),
+        typeof s === 'string'
+          ? { text: s, minutes: 0, cue: '' }
+          : { text: String(s.text || ''), minutes: Number(s.minutes) || 0, cue: String(s.cue || '') }),
       notes: String(r.notes || ''),
       image: r.image || null,
       createdAt: r.createdAt || Date.now(),
@@ -348,6 +351,7 @@
               <li>
                 <div>
                   <div class="step-text">${esc(s.text)}</div>
+                  ${s.cue ? `<div class="step-cue"><span class="eye" aria-hidden="true">◉</span><span><b>לשים לב:</b> ${esc(s.cue)}</span></div>` : ''}
                   ${s.minutes ? `<button class="btn btn-sm step-timer" data-action="timer" data-min="${s.minutes}" data-label="${esc(r.title)}: ${esc(s.text.slice(0, 30))}">⏱ הפעל טיימר ${formatMin(s.minutes)}</button>` : ''}
                 </div>
               </li>`).join('')}
@@ -360,7 +364,8 @@
   function viewForm(id) {
     const r = id ? findRecipe(id) : null;
     const v = r || { title: '', type: 'עוגות', kosher: 'פרווה', method: 'אפייה', prep: '', cook: '', servings: 4, ingredients: [], steps: [], notes: '', image: null };
-    const stepsText = v.steps.map(s => s.minutes ? `${s.text} [${s.minutes}]` : s.text).join('\n');
+    const stepsText = v.steps.map(s =>
+      `${s.text}${s.minutes ? ` [${s.minutes}]` : ''}${s.cue ? ` >> ${s.cue}` : ''}`).join('\n');
     const preview = v.image
       ? `<img id="photo-preview" src="${esc(v.image)}" alt="">`
       : `<div class="ph-empty" id="photo-preview">אין תמונה</div>`;
@@ -411,7 +416,7 @@
           </label>
           <label class="field"><span>שלבי הכנה</span>
             <textarea name="steps" placeholder="שלב לכל שורה&#10;מערבבים את החומרים [5]">${esc(stepsText)}</textarea>
-            <small>שלב לכל שורה. לטיימר: כתבי מספר דקות בסוגריים מרובעים בסוף השלב, למשל [12].</small>
+            <small>שלב לכל שורה. לטיימר: מספר דקות בסוגריים מרובעים, למשל [12]. לסימן לעין: אחרי ' >> ', למשל "אופים [12] >> עד שהקצוות זהובים".</small>
           </label>
           <label class="field"><span>הערות (לא חובה)</span>
             <textarea name="notes" style="min-height:90px">${esc(v.notes)}</textarea>
@@ -669,8 +674,15 @@
       const ingredients = lines(fd.get('ingredients'));
       if (!ingredients.length) return toast('צריך להוסיף לפחות רכיב אחד');
       const steps = lines(fd.get('steps')).map(l => {
-        const m = l.match(/\[(\d+)\]\s*$/);
-        return m ? { text: l.slice(0, m.index).trim(), minutes: Number(m[1]) } : { text: l, minutes: 0 };
+        // format: "שלב [דקות] >> מה לשים לב אליו"
+        const [main, ...cueParts] = l.split(' >> ');
+        const cue = cueParts.join(' >> ').trim();
+        const m = main.match(/\[(\d+)\]\s*$/);
+        return {
+          text: (m ? main.slice(0, m.index) : main).trim(),
+          minutes: m ? Number(m[1]) : 0,
+          cue,
+        };
       });
       if (!steps.length) return toast('צריך להוסיף לפחות שלב אחד');
 

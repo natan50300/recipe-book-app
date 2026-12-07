@@ -336,6 +336,16 @@ section.block { margin-top: 36px; }
 }
 .steps .step-text { padding-top: 4px; }
 .steps .step-timer { margin-top: 10px; }
+.step-cue {
+  display: flex; gap: 10px; align-items: flex-start;
+  margin-top: 10px; padding: 10px 14px;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: .95rem; line-height: 1.5;
+}
+.step-cue .eye { color: var(--accent); font-size: 1rem; line-height: 1.4; }
+.step-cue b { font-weight: 700; }
 
 .notes { margin-top: 18px; padding: 16px; border-radius: var(--radius-sm); background: var(--accent-soft); }
 
