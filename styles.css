@@ -937,3 +937,18 @@ a.chip { text-decoration: none; }
 .subcat span { color: var(--muted); font-weight: 500; font-size: .8rem; }
 .subcat.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .subcat.on span { color: inherit; opacity: .8; }
+
+/* Hero tagline: soft pink label sitting right above the title */
+.hero .eyebrow {
+  display: inline-block; direction: rtl; text-align: right;
+  letter-spacing: 0; font-size: 1rem; font-weight: 700; line-height: 1.4;
+  color: var(--accent); background: rgba(255,255,255,.78);
+  padding: 7px 16px; border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(216,27,132,.16);
+  max-width: 100%;
+}
+.hero .eyebrow::before { content: none; }
+.hero .eyebrow + h1 { margin-top: 10px; }
+@media (max-width: 819px) {
+  .hero .eyebrow { color: #b0126a; background: rgba(255,240,248,.92); font-size: .95rem; }
+}

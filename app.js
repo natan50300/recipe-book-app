@@ -220,7 +220,7 @@
     return `
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">אביגיל הצודקת הרזה והחטובה</p>
+          <p class="eyebrow">אז תגידי אביגיל הצודקת הרזה והחטובה</p>
           <h1>מה נכין <em>היום?</em></h1>
           <p class="lead">${total ? `${total} מתכונים בספר. חפשי לפי קטגוריה, כשרות או שיטת הכנה.` : 'הספר עדיין ריק. הוסיפי את המתכון הראשון.'}</p>
           <form class="search-line" data-form="search" role="search">
