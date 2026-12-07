@@ -281,11 +281,11 @@
       </section>
 
       <footer class="footer-tools">
-        <span class="muted small">המתכונים נשמרים בדפדפן הזה. כדאי לגבות מדי פעם.</span>
+        <span class="muted small">המתכונים נשמרים רק בטלפון הזה. כדאי לגבות מדי פעם (בטלפון: לשמור בקבצים או לשלוח לעצמך בוואטסאפ).</span>
         <div class="actions">
-          <button class="btn btn-sm" data-action="export">גיבוי (הורדה)</button>
+          <button class="btn btn-sm" data-action="export">גיבוי מתכונים</button>
           <label class="btn btn-sm" style="cursor:pointer">שחזור מגיבוי
-            <input type="file" accept="application/json" data-action="import" hidden>
+            <input type="file" accept="application/json,.json,text/plain" data-action="import" hidden>
           </label>
         </div>
       </footer>`;
@@ -602,12 +602,26 @@
   /* ---------- Backup ---------- */
   function exportBackup() {
     const data = { app: 'recipe-book', version: 1, exportedAt: new Date().toISOString(), recipes: loadRecipes() };
+    const name = `recipes-backup-${new Date().toISOString().slice(0, 10)}.json`;
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    // Phones (esp. iPhone home-screen app): open the share sheet → "Save to Files", WhatsApp, mail.
+    const file = typeof File === 'function' ? new File([blob], name, { type: 'application/json' }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'גיבוי מתכונים' })
+        .then(() => toast('הגיבוי נשמר'))
+        .catch(err => { if (err && err.name !== 'AbortError') downloadBlob(blob, name); });
+      return;
+    }
+    downloadBlob(blob, name);
+  }
+  function downloadBlob(blob, name) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `recipes-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = name;
+    document.body.appendChild(a);
     a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   function importBackup(file) {
     file.text().then(text => {
