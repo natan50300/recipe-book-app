@@ -220,8 +220,10 @@
     return `
       <section class="hero">
         <div class="hero-copy">
+          <div class="title-wrap">
           <p class="eyebrow"><b class="pk">תגידי</b> אביגיל <b class="pk">הצודקת</b> הרזה <b class="pk">והחטובה</b></p>
           <h1>מה <b class="pk">נכין</b> היום?</h1>
+          </div>
           <form class="search-line" data-form="search" role="search">
             <input type="search" name="q" placeholder="חפשי מתכון או מרכיב" aria-label="חיפוש">
             <button class="search-go" type="submit" aria-label="חיפוש">←</button>

@@ -977,3 +977,6 @@ a.chip { text-decoration: none; }
 .hero h1 + .search-line { margin-top: 14px; }
 .hero .eyebrow { font-size: 1.06rem; }
 @media (max-width: 819px) { .hero .eyebrow { font-size: .96rem; } }
+/* Tagline centred exactly over the title */
+.hero .title-wrap { display: inline-flex; flex-direction: column; align-items: center; max-width: 100%; }
+.hero .title-wrap .eyebrow { right: 0; text-align: center; }
