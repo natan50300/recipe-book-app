@@ -456,7 +456,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); box-sha
   .card-body { padding: 12px; }
   .custom-timer { grid-template-columns: 1fr 72px; }
   .custom-timer button { grid-column: 1 / -1; }
-  .brand span:last-child { display: none; }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -739,3 +739,47 @@ body { background: var(--bg); font-feature-settings: "ss01"; }
   color: var(--ink); padding: 9px 16px; border-radius: 999px; cursor: pointer; font-weight: 600;
 }
 .add-row:hover { border-style: solid; border-color: var(--accent); color: var(--accent); }
+
+/* =========================================================
+   v5 — hero as a magazine opener: full-bleed photo on phones,
+   split spread on desktop. Brand name stays visible.
+   ========================================================= */
+.hero {
+  position: relative; isolation: isolate;
+  border: 0; border-radius: 0; background: var(--bg); color: var(--ink);
+  min-height: clamp(520px, 62vh, 600px);
+  padding: 0; margin: 0 -16px;
+  display: flex; align-items: flex-end;
+  overflow: hidden;
+}
+.hero::after {
+  content: ""; position: absolute; z-index: -2;
+  inset: 0 auto 0 0; width: 48%;
+  background: var(--hero-image) center / cover no-repeat;
+}
+.hero::before { content: none; }
+.hero-copy { padding: clamp(28px, 5vw, 72px); max-width: none; width: 52%; margin-inline-start: 0; margin-inline-end: auto; }
+.hero h1 { font-size: clamp(3rem, 6vw, 5.4rem); }
+.hero .lead { color: var(--muted); }
+.hero .eyebrow { color: var(--accent); }
+
+@media (max-width: 819px) {
+  .hero { min-height: 84vh; margin: -16px -14px 0; color: #fffdf9; align-items: flex-end; background: #1c1a16; }
+  .hero::after { inset: 0; width: auto; z-index: -2; }
+  .hero::before {
+    content: ""; display: block; position: absolute; z-index: -1; inset: 0;
+    background: linear-gradient(to top, rgba(18,16,13,.94) 8%, rgba(18,16,13,.35) 62%, rgba(18,16,13,.15));
+  }
+  .hero-copy { width: 100%; margin: 0; padding: 28px 22px 34px; }
+  .hero h1 { color: #fffdf9; }
+  .hero h1 em { color: #f1a37f; }
+  .hero .lead { color: rgba(255, 253, 249, .78); }
+  .hero .eyebrow { color: #f1a37f; }
+  .hero .eyebrow::before { background: #f1a37f; }
+  .search-line { border-bottom-color: rgba(255, 253, 249, .8); }
+  .search-line input { color: #fffdf9; }
+  .search-line input::placeholder { color: rgba(255, 253, 249, .6); }
+  .search-go { background: #fffdf9; color: #1c1a16; }
+  .search-go:hover { background: #f1a37f; }
+}
+.brand span:last-child { display: inline; }
