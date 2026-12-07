@@ -370,8 +370,7 @@
   function viewForm(id) {
     const r = id ? findRecipe(id) : null;
     const v = r || { title: '', type: 'עוגות', kosher: 'פרווה', method: 'אפייה', prep: '', cook: '', servings: 4, ingredients: [], steps: [], notes: '', image: null };
-    const stepsText = v.steps.map(s =>
-      `${s.text}${s.minutes ? ` [${s.minutes}]` : ''}${s.cue ? ` >> ${s.cue}` : ''}`).join('\n');
+
     const preview = v.image
       ? `<img id="photo-preview" src="${esc(v.image)}" alt="">`
       : `<div class="ph-empty" id="photo-preview">אין תמונה</div>`;
@@ -416,14 +415,15 @@
         </section>
 
         <section class="panel">
-          <label class="field"><span>רכיבים</span>
-            <textarea name="ingredients" placeholder="שורה לכל רכיב&#10;200 גרם שוקולד&#10;3 ביצים">${esc(v.ingredients.join('\n'))}</textarea>
-            <small>שורה לכל רכיב. מספר בתחילת השורה יוכפל אוטומטית כששינוי מספר המנות.</small>
-          </label>
-          <label class="field"><span>שלבי הכנה</span>
-            <textarea name="steps" placeholder="שלב לכל שורה&#10;מערבבים את החומרים [5]">${esc(stepsText)}</textarea>
-            <small>שלב לכל שורה. לטיימר: מספר דקות בסוגריים מרובעים, למשל [12]. לסימן לעין: אחרי ' >> ', למשל "אופים [12] >> עד שהקצוות זהובים".</small>
-          </label>
+          <div class="field"><span>רכיבים</span>
+            <div class="rows" data-rows="ing">${rowsIngredients()}</div>
+            <button type="button" class="add-row" data-action="row-add" data-list="ing">+ הוספת רכיב</button>
+          </div>
+          <div class="field"><span>שלבי הכנה</span>
+            <div class="rows" data-rows="steps">${rowsSteps()}</div>
+            <button type="button" class="add-row" data-action="row-add" data-list="steps">+ הוספת שלב</button>
+            <small class="muted">בכל שלב אפשר להוסיף זמן (דקות) לטיימר, וסימן לעין: מה לחפש כשהשלב מוכן.</small>
+          </div>
           <label class="field"><span>הערות (לא חובה)</span>
             <textarea name="notes" style="min-height:90px">${esc(v.notes)}</textarea>
           </label>
@@ -436,6 +436,60 @@
       </form>`;
   }
 
+  /* ---------- Row editors (ingredients / steps) ---------- */
+  let draft = { ingredients: [], steps: [] };
+
+  function initDraft(v) {
+    draft = {
+      ingredients: v.ingredients.length ? [...v.ingredients] : [''],
+      steps: v.steps.length
+        ? v.steps.map(s => ({ text: s.text, minutes: s.minutes ? String(s.minutes) : '', cue: s.cue || '' }))
+        : [{ text: '', minutes: '', cue: '' }],
+    };
+  }
+  function rowsIngredients() {
+    return draft.ingredients.map((val, i) => `
+      <div class="row-item" data-i="${i}">
+        <span class="grip" aria-hidden="true">${i + 1}</span>
+        <input type="text" data-field="ing" data-i="${i}" value="${esc(val)}" placeholder="למשל: 200 גרם שוקולד" autocomplete="off">
+        <button type="button" class="row-btn" data-action="row-up" data-list="ing" data-i="${i}" aria-label="העלאה">↑</button>
+        <button type="button" class="row-btn" data-action="row-down" data-list="ing" data-i="${i}" aria-label="הורדה">↓</button>
+        <button type="button" class="row-btn del" data-action="row-del" data-list="ing" data-i="${i}" aria-label="מחיקה">×</button>
+      </div>`).join('');
+  }
+  function rowsSteps() {
+    return draft.steps.map((s, i) => `
+      <div class="row-item step" data-i="${i}">
+        <span class="grip" aria-hidden="true">${i + 1}</span>
+        <div class="step-fields">
+          <input type="text" data-field="text" data-i="${i}" value="${esc(s.text)}" placeholder="מה עושים בשלב הזה" autocomplete="off">
+          <div class="step-extra">
+            <label class="mini"><span>⏱ דקות</span><input type="number" min="0" data-field="minutes" data-i="${i}" value="${esc(s.minutes)}" placeholder="0"></label>
+            <label class="mini wide"><span>◉ לשים לב</span><input type="text" data-field="cue" data-i="${i}" value="${esc(s.cue)}" placeholder="למשל: עד שהקצוות זהובים" autocomplete="off"></label>
+          </div>
+        </div>
+        <div class="row-tools">
+          <button type="button" class="row-btn" data-action="row-up" data-list="steps" data-i="${i}" aria-label="העלאה">↑</button>
+          <button type="button" class="row-btn" data-action="row-down" data-list="steps" data-i="${i}" aria-label="הורדה">↓</button>
+          <button type="button" class="row-btn del" data-action="row-del" data-list="steps" data-i="${i}" aria-label="מחיקה">×</button>
+        </div>
+      </div>`).join('');
+  }
+  function refreshRows(list, focusLast) {
+    const box = document.querySelector(`[data-rows="${list === 'ing' ? 'ing' : 'steps'}"]`);
+    if (!box) return;
+    box.innerHTML = list === 'ing' ? rowsIngredients() : rowsSteps();
+    if (focusLast) {
+      const inputs = box.querySelectorAll(list === 'ing' ? 'input' : 'input[data-field="text"]');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    }
+  }
+  function moveItem(arr, i, dir) {
+    const j = i + dir;
+    if (j < 0 || j >= arr.length) return;
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+
   /* ---------- Router ---------- */
   function render() {
     const [path, qs = ''] = location.hash.slice(1).split('?');
@@ -445,8 +499,8 @@
 
     let html;
     if (parts[0] === 'recipe' && parts[1]) html = viewRecipe(parts[1]);
-    else if (parts[0] === 'new') html = viewForm(null);
-    else if (parts[0] === 'edit' && parts[1]) html = viewForm(parts[1]);
+    else if (parts[0] === 'new') { initDraft({ ingredients: [], steps: [] }); html = viewForm(null); }
+    else if (parts[0] === 'edit' && parts[1]) { const er = findRecipe(parts[1]); if (er) initDraft(er); html = viewForm(parts[1]); }
     else if (parts[0] === 'list') html = viewList(params);
     else html = viewHome();
 
@@ -623,6 +677,27 @@
       }
     }
     else if (action === 'export') exportBackup();
+    else if (action === 'row-add') {
+      if (el.dataset.list === 'ing') { draft.ingredients.push(''); refreshRows('ing', true); }
+      else { draft.steps.push({ text: '', minutes: '', cue: '' }); refreshRows('steps', true); }
+    }
+    else if (action === 'row-del' || action === 'row-up' || action === 'row-down') {
+      const list = el.dataset.list === 'ing' ? draft.ingredients : draft.steps;
+      const i = Number(el.dataset.i);
+      if (action === 'row-del') {
+        if (list.length > 1) list.splice(i, 1);
+        else if (el.dataset.list === 'ing') list[0] = ''; else list[0] = { text: '', minutes: '', cue: '' };
+      } else moveItem(list, i, action === 'row-up' ? -1 : 1);
+      refreshRows(el.dataset.list, false);
+    }
+  });
+
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (!t.dataset.field) return;
+    const i = Number(t.dataset.i);
+    if (t.dataset.field === 'ing') draft.ingredients[i] = t.value;
+    else if (draft.steps[i]) draft.steps[i][t.dataset.field] = t.value;
   });
 
   document.addEventListener('change', e => {
@@ -670,19 +745,11 @@
       const fd = new FormData(form);
       const title = String(fd.get('title') || '').trim();
       if (!title) return toast('צריך לכתוב שם למתכון');
-      const ingredients = lines(fd.get('ingredients'));
+      const ingredients = draft.ingredients.map(x => x.trim()).filter(Boolean);
       if (!ingredients.length) return toast('צריך להוסיף לפחות רכיב אחד');
-      const steps = lines(fd.get('steps')).map(l => {
-        // format: "שלב [דקות] >> מה לשים לב אליו"
-        const [main, ...cueParts] = l.split(' >> ');
-        const cue = cueParts.join(' >> ').trim();
-        const m = main.match(/\[(\d+)\]\s*$/);
-        return {
-          text: (m ? main.slice(0, m.index) : main).trim(),
-          minutes: m ? Number(m[1]) : 0,
-          cue,
-        };
-      });
+      const steps = draft.steps
+        .map(s => ({ text: s.text.trim(), minutes: Number(s.minutes) || 0, cue: s.cue.trim() }))
+        .filter(s => s.text);
       if (!steps.length) return toast('צריך להוסיף לפחות שלב אחד');
 
       const editId = form.dataset.id || null;
