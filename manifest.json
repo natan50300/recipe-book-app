@@ -1,6 +1,6 @@
 {
-  "name": "המטבח של אביגיל",
-  "short_name": "המטבח של אביגיל",
+  "name": "Avigail Kitchen",
+  "short_name": "Avigail Kitchen",
   "lang": "he",
   "dir": "rtl",
   "start_url": "./",
@@ -29,5 +29,6 @@
       "purpose": "maskable"
     }
   ],
-  "id": "./"
+  "id": "./",
+  "description": "המטבח של אביגיל - ספר מתכונים"
 }
