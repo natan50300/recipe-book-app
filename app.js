@@ -5,26 +5,73 @@
   const STORE_KEY = 'recipe-book.v1';
   const SEED_KEY = 'recipe-book.seeded.v1';
 
-  const TYPES = [
-    { name: 'עוגות', icon: '🎂', img: 'images/cat-cakes.jpg' },
-    { name: 'עוגיות', icon: '🍪', img: 'images/cat-cookies.jpg' },
-    { name: 'קינוחי בצק', icon: '🥐', img: 'images/cat-dough.jpg' },
-    { name: 'מאפים', icon: '🥧', img: 'images/cat-pastries.jpg' },
-    { name: 'קינוחים קרים', icon: '🍮', img: 'images/cat-cold.jpg' },
-    { name: 'קינוחים חמים', icon: '🥣', img: 'images/cat-hot.jpg' },
-    { name: 'אחר', icon: '✨' },
-  ];
+  // Main categories, each with its sub-categories. A recipe stores both:
+  // `category` (main) and `type` (sub).
+  const CATEGORIES = [
+    { name: 'קינוחים', icon: '🍰', img: 'images/cat-cakes.jpg', subs: [
+      { name: 'עוגות', img: 'images/cat-cakes.jpg' },
+      { name: 'עוגיות', img: 'images/cat-cookies.jpg' },
+      { name: 'קינוחי בצק', img: 'images/cat-dough.jpg' },
+      { name: 'מאפים מתוקים', img: 'images/cat-pastries.jpg' },
+      { name: 'קינוחים קרים', img: 'images/cat-cold.jpg' },
+      { name: 'קינוחים חמים', img: 'images/cat-hot.jpg' },
+      'עוגות גבינה', 'טארטים ופאי', 'מוסים ופודינגים', 'גלידות וסורבה', 'ממתקים ושוקולד'] },
+    { name: 'מאפים ולחמים', icon: '🥖', img: 'images/cat-pastries.jpg', subs: [
+      'לחמים', 'חלות', 'פיתות ולאפות', 'לחמניות', 'בורקסים', 'פשטידות וקישים',
+      'פיצות ופוקאצ׳ות', 'מאפי שמרים מלוחים', 'קרקרים ומלוחים'] },
+    { name: 'מרקים', icon: '🍲', subs: [
+      'מרקי ירקות', 'מרקי קטניות', 'מרק עוף וציר', 'מרקי בשר', 'מרקי קרם', 'מרקי דגים', 'מרקים קרים'] },
+    { name: 'תבשילים', icon: '🥘', subs: [
+      'תבשילי בשר', 'תבשילי עוף', 'תבשילי קטניות', 'תבשילי ירקות', 'חמין וקדרות',
+      'ממולאים', 'קארי ותבשילים אסייתיים', 'תבשילי דגים'] },
+    { name: 'מטוגנים', icon: '🍳', subs: [
+      'שניצלים ומצופים', 'לביבות', 'פלאפל', 'קציצות מטוגנות', 'צ׳יפס וטוגנים',
+      'טמפורה', 'סופגניות ומתוקים מטוגנים', 'מאפים מטוגנים'] },
+    { name: 'בשר', icon: '🥩', subs: [
+      'צלי ובשר בתנור', 'על האש וגריל', 'קציצות', 'בשר טחון', 'סטייקים', 'נקניקים ומעושנים'] },
+    { name: 'עוף', icon: '🍗', subs: [
+      'עוף בתנור', 'עוף על האש', 'חזה עוף', 'כרעיים ושוקיים', 'עוף שלם', 'הודו', 'קציצות עוף'] },
+    { name: 'דגים', icon: '🐟', subs: [
+      'דגים בתנור', 'דגים מטוגנים', 'דגים ברוטב', 'דגים על הגריל', 'סלטי דגים'] },
+    { name: 'פסטה ואטריות', icon: '🍝', subs: [
+      'פסטה ברוטב', 'פסטה אפויה', 'לזניה', 'ניוקי ורביולי', 'אטריות אסייתיות'] },
+    { name: 'אורז ודגנים', icon: '🍚', subs: [
+      'אורז', 'ריזוטו', 'קוסקוס', 'פתיתים', 'בורגול', 'קינואה', 'מג׳דרה'] },
+    { name: 'סלטים', icon: '🥗', subs: [
+      'סלטי ירקות', 'סלטי עלים', 'סלטי קטניות ודגנים', 'סלטים מבושלים', 'סלטי פירות'] },
+    { name: 'ירקות ותוספות', icon: '🥦', subs: [
+      'ירקות בתנור', 'ירקות מוקפצים', 'תפוחי אדמה ופירה', 'ירקות מאודים', 'קטניות'] },
+    { name: 'ביצים וארוחת בוקר', icon: '🥞', subs: [
+      'שקשוקה', 'חביתות ופריטטות', 'פנקייקים ווופלים', 'דייסות וגרנולה', 'כריכים וטוסטים'] },
+    { name: 'ממרחים ורטבים', icon: '🫙', subs: [
+      'חומוס וטחינה', 'ממרחי ירקות', 'ממרחי גבינה', 'ממרחים מתוקים', 'רטבים', 'מטבלים'] },
+    { name: 'משקאות', icon: '🥤', subs: [
+      'שייקים', 'מיצים ולימונדות', 'משקאות חמים', 'קוקטיילים'] },
+    { name: 'שימורים וכבושים', icon: '🍓', subs: [
+      'ריבות ומרמלדות', 'חמוצים וכבושים', 'ליקרים וסירופים'] },
+    { name: 'אחר', icon: '✨', subs: ['כללי'] },
+  ].map(c => ({ ...c, subs: c.subs.map(s => (typeof s === 'string' ? { name: s } : s)) }));
+
+  const CAT_BY_NAME = new Map(CATEGORIES.map(c => [c.name, c]));
+  const MAIN_OF_SUB = new Map(CATEGORIES.flatMap(c => c.subs.map(s => [s.name, c.name])));
+  const SUB_IMG = new Map(CATEGORIES.flatMap(c => c.subs.filter(s => s.img).map(s => [s.name, s.img])));
+  // Old recipes used a flat dessert list; these names moved.
+  const RENAMED_SUB = { 'מאפים': 'מאפים מתוקים' };
+
   const KOSHER = [
-    { name: 'פרווה', icon: '🌿', hint: 'בלי חלב ומוצריו' },
-    { name: 'חלבי', icon: '🥛', hint: 'עם חלב ומוצריו' },
+    { name: 'פרווה', icon: '🌿', hint: 'בלי חלב ובלי בשר', cls: 'pareve' },
+    { name: 'חלבי', icon: '🥛', hint: 'עם חלב ומוצריו', cls: 'dairy' },
+    { name: 'בשרי', icon: '🥩', hint: 'עם בשר או עוף', cls: 'meat' },
   ];
+  const kCls = k => (KOSHER.find(x => x.name === k) || KOSHER[0]).cls;
   const METHODS = [
     { name: 'אפייה', icon: '♨️' },
-    { name: 'בישול', icon: '🍳' },
-    { name: 'טיגון', icon: '🥞' },
+    { name: 'בישול', icon: '🍲' },
+    { name: 'טיגון', icon: '🍳' },
+    { name: 'צלייה וגריל', icon: '🔥' },
+    { name: 'אידוי', icon: '♨' },
     { name: 'ללא בישול', icon: '🧊' },
   ];
-  const ICON_OF = Object.fromEntries([...TYPES, ...KOSHER, ...METHODS].map(x => [x.name, x.icon]));
 
   /* ---------- Helpers ---------- */
   const app = document.getElementById('app');
@@ -126,6 +173,17 @@
     },
   ];
 
+  // One-time move of saved recipes to the main/sub category layout.
+  const MIGRATED_KEY = 'recipe-book.categories.v2';
+  function migrateIfNeeded() {
+    try {
+      if (localStorage.getItem(MIGRATED_KEY)) return;
+      const list = loadRecipes();
+      if (list.length) saveRecipes(list.map(normalize));
+      localStorage.setItem(MIGRATED_KEY, '1');
+    } catch { /* storage blocked */ }
+  }
+
   function seedIfNeeded() {
     try {
       if (localStorage.getItem(SEED_KEY)) return;
@@ -138,10 +196,15 @@
   }
 
   function normalize(r) {
+    let type = RENAMED_SUB[r.type] || r.type || '';
+    let category = CAT_BY_NAME.has(r.category) ? r.category : (MAIN_OF_SUB.get(type) || 'אחר');
+    const subs = CAT_BY_NAME.get(category).subs;
+    if (!subs.some(s => s.name === type)) type = subs[0].name;
     return {
       id: r.id || uid(),
       title: String(r.title || '').trim(),
-      type: r.type || 'אחר',
+      category,
+      type,
       kosher: r.kosher || 'פרווה',
       method: r.method || 'אפייה',
       prep: Number(r.prep) || 0,
@@ -169,7 +232,7 @@
         <div class="card-body">
           <h3>${esc(r.title)}</h3>
           <div class="chips">
-            <span class="chip ${r.kosher === 'פרווה' ? 'k-pareve' : 'k-dairy'}">${esc(r.kosher)}</span>
+            <span class="chip k-${kCls(r.kosher)}">${esc(r.kosher)}</span>
             <span class="chip">${esc(r.type)}</span>
           </div>
           <p class="muted small">⏱ ${formatMin(totalTime(r))} · ${esc(r.method)}</p>
@@ -179,7 +242,7 @@
 
   function initialMark(r) {
     const ch = (r.title || '?').trim().charAt(0) || '?';
-    return `<div class="ph-initial k-${r.kosher === 'פרווה' ? 'pareve' : 'dairy'}" aria-hidden="true">${esc(ch)}</div>`;
+    return `<div class="ph-initial k-${kCls(r.kosher)}" aria-hidden="true">${esc(ch)}</div>`;
   }
 
   function viewHome() {
@@ -193,7 +256,7 @@
         <div class="hero-copy">
           <p class="eyebrow">הספר האישי</p>
           <h1>מה נכין <em>היום?</em></h1>
-          <p class="lead">${total ? `${total} מתכונים בספר. חפשי לפי סוג, כשרות או שיטת הכנה.` : 'הספר עדיין ריק. הוסיפי את המתכון הראשון.'}</p>
+          <p class="lead">${total ? `${total} מתכונים בספר. חפשי לפי קטגוריה, כשרות או שיטת הכנה.` : 'הספר עדיין ריק. הוסיפי את המתכון הראשון.'}</p>
           <form class="search-line" data-form="search" role="search">
             <input type="search" name="q" placeholder="חפשי מתכון או מרכיב" aria-label="חיפוש">
             <button class="search-go" type="submit" aria-label="חיפוש">←</button>
@@ -202,19 +265,21 @@
       </section>
 
       <section class="block">
-        <header class="sec"><h2>סוגי מאפה</h2><span class="sec-note">${total} מתכונים</span></header>
-        <ol class="index">
-          ${TYPES.map((t, i) => `
-            <li>
-              <a href="#/list?type=${encodeURIComponent(t.name)}">
-                <span class="num">${String(i + 1).padStart(2, '0')}</span>
-                ${t.img ? `<img class="cat-thumb" src="${t.img}" alt="" loading="lazy">` : ''}
-                <span class="name">${esc(t.name)}</span>
-                <span class="cnt">${count(r => r.type === t.name)}</span>
-                <span class="arr" aria-hidden="true">←</span>
-              </a>
-            </li>`).join('')}
-        </ol>
+        <header class="sec"><h2>קטגוריות</h2><span class="sec-note">${total} מתכונים</span></header>
+        <div class="cat-grid">
+          ${CATEGORIES.map(c => {
+            const n = count(r => r.category === c.name);
+            return `
+            <a class="cat-tile" href="#/list?cat=${encodeURIComponent(c.name)}">
+              ${c.img
+                ? `<img class="cat-tile-img" src="${c.img}" alt="" loading="lazy">`
+                : `<span class="cat-tile-img cat-tile-emoji" aria-hidden="true">${c.icon}</span>`}
+              <span class="cat-tile-name">${esc(c.name)}</span>
+              <span class="cat-tile-subs">${esc(c.subs.slice(0, 3).map(s => s.name).join(' · '))}</span>
+              <span class="cat-tile-cnt">${n ? `${n} מתכונים` : 'ריק עדיין'}</span>
+            </a>`;
+          }).join('')}
+        </div>
       </section>
 
       <section class="block split">
@@ -222,7 +287,7 @@
           <header class="sec"><h2>כשרות</h2></header>
           <div class="pair">
             ${KOSHER.map(k => `
-              <a class="pick k-${k.name === 'פרווה' ? 'pareve' : 'dairy'}" href="#/list?kosher=${encodeURIComponent(k.name)}">
+              <a class="pick k-${k.cls}" href="#/list?kosher=${encodeURIComponent(k.name)}">
                 <span class="pick-name">${esc(k.name)}</span>
                 <span class="pick-hint">${esc(k.hint)}</span>
                 <span class="cnt">${count(r => r.kosher === k.name)} מתכונים</span>
@@ -260,32 +325,49 @@
   }
 
   function viewList(params) {
-    const type = params.get('type') || '';
+    const type = RENAMED_SUB[params.get('type')] || params.get('type') || '';
+    const cat = params.get('cat') || MAIN_OF_SUB.get(type) || '';
     const kosher = params.get('kosher') || '';
     const method = params.get('method') || '';
     const q = (params.get('q') || '').trim();
+    const catObj = CAT_BY_NAME.get(cat);
 
-    let list = loadRecipes().sort((a, b) => b.createdAt - a.createdAt);
+    const all = loadRecipes().map(normalize).sort((a, b) => b.createdAt - a.createdAt);
+    let list = all;
+    if (cat) list = list.filter(r => r.category === cat);
     if (type) list = list.filter(r => r.type === type);
     if (kosher) list = list.filter(r => r.kosher === kosher);
     if (method) list = list.filter(r => r.method === method);
     if (q) {
       const needle = q.toLowerCase();
-      list = list.filter(r => r.title.toLowerCase().includes(needle) || r.ingredients.some(i => i.toLowerCase().includes(needle)));
+      list = list.filter(r => r.title.toLowerCase().includes(needle)
+        || r.category.includes(q) || r.type.includes(q)
+        || r.ingredients.some(i => i.toLowerCase().includes(needle)));
     }
 
-    const heading = [type, kosher, method].filter(Boolean).join(' · ') || (q ? `תוצאות עבור "${q}"` : 'כל המתכונים');
+    const heading = [type || cat, kosher, method].filter(Boolean).join(' · ') || (q ? `תוצאות עבור "${q}"` : 'כל המתכונים');
     const qs = (over) => {
-      const p = new URLSearchParams({ type, kosher, method, q, ...over });
+      const p = new URLSearchParams({ cat, type, kosher, method, q, ...over });
       [...p.keys()].forEach(k => { if (!p.get(k)) p.delete(k); });
       return '#/list' + (p.toString() ? '?' + p.toString() : '');
     };
+    const inCat = catObj ? all.filter(r => r.category === cat) : [];
+    const subBar = catObj ? `
+      <div class="subcats" role="list">
+        <a role="listitem" class="subcat ${type ? '' : 'on'}" href="${qs({ type: '' })}">הכל <span>${inCat.length}</span></a>
+        ${catObj.subs.map(s => `
+          <a role="listitem" class="subcat ${type === s.name ? 'on' : ''}" href="${qs({ type: s.name })}">
+            ${s.img ? `<img src="${s.img}" alt="" loading="lazy">` : ''}${esc(s.name)} <span>${inCat.filter(r => r.type === s.name).length}</span>
+          </a>`).join('')}
+      </div>` : '';
 
     return `
-      <a class="back" href="#/">→ חזרה לדף הבית</a>
-      <div class="section-head"><h1 style="font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800">${esc(heading)}</h1><span class="muted">${list.length} מתכונים</span></div>
+      <a class="back" href="${type && cat ? qs({ type: '' }) : '#/'}">→ ${type && cat ? esc(cat) : 'חזרה לדף הבית'}</a>
+      <div class="section-head"><h1 style="font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800">${catObj && !type ? `${catObj.icon} ` : ''}${esc(heading)}</h1><span class="muted">${list.length} מתכונים</span></div>
+      ${subBar}
       <form class="search" data-form="search" role="search" style="margin-top:0">
         <input type="search" name="q" value="${esc(q)}" placeholder="חיפוש בתוך הרשימה..." aria-label="חיפוש">
+        ${cat ? `<input type="hidden" name="cat" value="${esc(cat)}">` : ''}
         ${type ? `<input type="hidden" name="type" value="${esc(type)}">` : ''}
         ${kosher ? `<input type="hidden" name="kosher" value="${esc(kosher)}">` : ''}
         ${method ? `<input type="hidden" name="method" value="${esc(method)}">` : ''}
@@ -299,7 +381,8 @@
       <div style="height:18px"></div>
       ${list.length
         ? `<div class="recipes">${list.map(card).join('')}</div>`
-        : `<div class="empty"><div class="big">🔎</div><p>לא נמצאו מתכונים.</p></div>`}`;
+        : `<div class="empty"><div class="big">${catObj ? catObj.icon : '🔎'}</div><p>${catObj ? 'עוד אין כאן מתכונים.' : 'לא נמצאו מתכונים.'}</p>
+            ${catObj ? `<p><a class="btn btn-primary btn-sm" href="#/new?${new URLSearchParams({ cat, ...(type ? { type } : {}) })}">+ מתכון ב${esc(type || cat)}</a></p>` : ''}</div>`}`;
   }
 
   let servingsFor = {};
@@ -317,8 +400,9 @@
       <div class="recipe-hero">${hero}</div>
       <div class="recipe-title">
         <div class="chips">
-          <span class="chip ${r.kosher === 'פרווה' ? 'k-pareve' : 'k-dairy'}">${esc(r.kosher)}</span>
-          <span class="chip">${esc(r.type)}</span>
+          <span class="chip k-${kCls(r.kosher)}">${esc(r.kosher)}</span>
+          <a class="chip" href="#/list?cat=${encodeURIComponent(r.category)}">${esc(r.category)}</a>
+          <a class="chip" href="#/list?cat=${encodeURIComponent(r.category)}&type=${encodeURIComponent(r.type)}">${esc(r.type)}</a>
           <span class="chip">${esc(r.method)}</span>
         </div>
         <h1>${esc(r.title)}</h1>
@@ -368,9 +452,16 @@
       </div>`;
   }
 
+  function subOptions(catObj, selected) {
+    return catObj.subs.map(s => `<option ${s.name === selected ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+  }
+  let newCat = '', newType = ''; // pre-filled when adding from a category page
+
   function viewForm(id) {
-    const r = id ? findRecipe(id) : null;
-    const v = r || { title: '', type: 'עוגות', kosher: 'פרווה', method: 'אפייה', prep: '', cook: '', servings: 4, ingredients: [], steps: [], notes: '', image: null };
+    const found = id ? findRecipe(id) : null;
+    const r = found ? normalize(found) : null;
+    const v = r || { title: '', category: newCat || 'קינוחים', type: newType || '', kosher: 'פרווה', method: 'אפייה', prep: '', cook: '', servings: 4, ingredients: [], steps: [], notes: '', image: null };
+    const vCat = CAT_BY_NAME.get(v.category) || CATEGORIES[0];
 
     const preview = v.image
       ? `<img id="photo-preview" src="${esc(v.image)}" alt="">`
@@ -384,13 +475,17 @@
           <label class="field"><span>שם המתכון</span><input type="text" name="title" required value="${esc(v.title)}" placeholder="למשל: עוגת שוקולד פרווה"></label>
 
           <div class="row">
-            <label class="field"><span>סוג</span>
-              <select name="type">${TYPES.map(t => `<option ${t.name === v.type ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
+            <label class="field"><span>קטגוריה</span>
+              <select name="category">${CATEGORIES.map(c => `<option value="${esc(c.name)}" ${c.name === vCat.name ? 'selected' : ''}>${c.icon} ${esc(c.name)}</option>`).join('')}</select>
             </label>
-            <label class="field"><span>שיטה</span>
-              <select name="method">${METHODS.map(m => `<option ${m.name === v.method ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>
+            <label class="field"><span>תת־קטגוריה</span>
+              <select name="type">${subOptions(vCat, v.type)}</select>
             </label>
           </div>
+
+          <label class="field"><span>שיטת הכנה</span>
+            <select name="method">${METHODS.map(m => `<option ${m.name === v.method ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>
+          </label>
 
           <div class="field"><span>כשרות</span>
             <div class="radios">
@@ -500,7 +595,12 @@
 
     let html;
     if (parts[0] === 'recipe' && parts[1]) html = viewRecipe(parts[1]);
-    else if (parts[0] === 'new') { initDraft({ ingredients: [], steps: [] }); html = viewForm(null); }
+    else if (parts[0] === 'new') {
+      newCat = CAT_BY_NAME.has(params.get('cat')) ? params.get('cat') : '';
+      newType = params.get('type') || '';
+      initDraft({ ingredients: [], steps: [] });
+      html = viewForm(null);
+    }
     else if (parts[0] === 'edit' && parts[1]) { const er = findRecipe(parts[1]); if (er) initDraft(er); html = viewForm(parts[1]); }
     else if (parts[0] === 'list') html = viewList(params);
     else html = viewHome();
@@ -703,7 +803,12 @@
 
   document.addEventListener('change', e => {
     const t = e.target;
-    if (t.matches('input[data-action="import"]') && t.files[0]) importBackup(t.files[0]);
+    if (t.matches('select[name="category"]')) {
+      const sub = t.form && t.form.querySelector('select[name="type"]');
+      const c = CAT_BY_NAME.get(t.value);
+      if (sub && c) sub.innerHTML = subOptions(c, '');
+    }
+    else if (t.matches('input[data-action="import"]') && t.files[0]) importBackup(t.files[0]);
     else if (t.matches('input[name="image"]') && t.files[0]) {
       compressImage(t.files[0]).then(data => {
         pendingImage = data;
@@ -726,7 +831,7 @@
     if (kind === 'search') {
       const fd = new FormData(form);
       const p = new URLSearchParams();
-      ['type', 'kosher', 'method'].forEach(k => { if (fd.get(k)) p.set(k, fd.get(k)); });
+      ['cat', 'type', 'kosher', 'method'].forEach(k => { if (fd.get(k)) p.set(k, fd.get(k)); });
       const q = String(fd.get('q') || '').trim();
       if (q) p.set('q', q);
       location.hash = '#/list' + (p.toString() ? '?' + p.toString() : '');
@@ -758,6 +863,7 @@
       const recipe = normalize({
         id: editId || uid(),
         title,
+        category: fd.get('category'),
         type: fd.get('type'),
         kosher: fd.get('kosher'),
         method: fd.get('method'),
@@ -786,6 +892,7 @@
   setInterval(tickTimers, 250);
 
   seedIfNeeded();
+  migrateIfNeeded();
   renderDock();
   render();
 })();
