@@ -576,7 +576,6 @@
     window.scrollTo(0, 0);
     const titleEl = app.querySelector('h1');
     document.title = titleEl ? `${titleEl.textContent} · המטבח של אביגיל` : 'המטבח של אביגיל';
-    alignHeroTitle();
   }
 
   /* ---------- Image compression ---------- */
@@ -855,17 +854,6 @@
     }
   });
 
-  // Title starts (its first word) right under the word "הצודקת" of the tagline.
-  function alignHeroTitle() {
-    const h1 = app.querySelector('.hero .title-wrap h1');
-    const word = app.querySelectorAll('.hero .eyebrow .pk')[1];
-    if (!h1 || !word) return;
-    h1.style.transform = '';
-    const shift = h1.getBoundingClientRect().right - word.getBoundingClientRect().right;
-    if (shift > 0) h1.style.transform = `translateX(${-shift}px)`;
-  }
-  window.addEventListener('resize', alignHeroTitle);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignHeroTitle);
   window.addEventListener('hashchange', render);
   window.addEventListener('storage', e => { if (e.key === STORE_KEY) render(); });
   setInterval(tickTimers, 250);

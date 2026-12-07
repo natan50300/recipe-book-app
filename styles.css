@@ -980,3 +980,5 @@ a.chip { text-decoration: none; }
 /* Tagline centred exactly over the title */
 .hero .title-wrap { display: inline-flex; flex-direction: column; align-items: center; max-width: 100%; }
 .hero .title-wrap .eyebrow { right: 0; text-align: center; }
+.hero .eyebrow { font-size: 1.15rem; }
+@media (max-width: 819px) { .hero .eyebrow { font-size: 1.04rem; } }
