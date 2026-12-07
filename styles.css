@@ -609,3 +609,98 @@ body { background: var(--bg); font-feature-settings: "ss01"; }
   .tform input { width: 70px; }
   .tform input[name="label"] { width: 90px; }
 }
+
+/* =========================================================
+   v4 — editorial home: index list, letter marks, quiet controls
+   ========================================================= */
+.hero {
+  padding: clamp(44px, 8vw, 96px) clamp(26px, 6vw, 80px);
+  border-radius: 2px;
+  min-height: clamp(300px, 46vh, 440px);
+  display: flex; align-items: flex-end;
+}
+.hero-copy { max-width: 560px; position: relative; z-index: 1; }
+.hero h1 { font-size: clamp(2.8rem, 8vw, 5.2rem); font-weight: 700; margin-top: 16px; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero .lead { margin-top: 14px; }
+
+.search-line {
+  margin-top: 28px; display: flex; align-items: center; gap: 12px;
+  border-bottom: 1.5px solid var(--ink); max-width: 460px; padding-bottom: 4px;
+}
+.search-line input {
+  flex: 1; border: 0; background: transparent; outline: none;
+  font-size: 1.12rem; padding: 10px 0; min-width: 0; color: var(--ink);
+}
+.search-line input::placeholder { color: var(--muted); }
+.search-go {
+  width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--ink); color: var(--bg); font-size: 1.1rem;
+}
+.search-go:hover { background: var(--accent); }
+
+.sec {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--ink);
+}
+.sec h2 { font-size: clamp(1.7rem, 3.4vw, 2.2rem); font-weight: 700; }
+.sec-note, .sec-link { color: var(--muted); font-size: .9rem; }
+.sec-link:hover { color: var(--accent); }
+
+.index { list-style: none; margin: 0; padding: 0; }
+.index li { border-bottom: 1px solid var(--line); }
+.index a {
+  display: grid; grid-template-columns: 44px 1fr auto 24px; align-items: center; gap: 12px;
+  padding: 18px 4px; transition: padding .25s ease, color .2s;
+}
+.index a:hover { padding-inline-start: 14px; color: var(--accent); }
+.index .num { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .85rem; letter-spacing: .05em; }
+.index .name { font-family: "Frank Ruhl Libre", serif; font-size: clamp(1.4rem, 3vw, 1.85rem); font-weight: 500; }
+.index .cnt { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.index .arr { opacity: .35; transition: opacity .2s, transform .25s; }
+.index a:hover .arr { opacity: 1; transform: translateX(-4px); }
+
+.split { display: grid; gap: 40px; grid-template-columns: 1fr; }
+@media (min-width: 820px) { .split { grid-template-columns: 1fr 1fr; } }
+.pair { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; margin-top: 16px; }
+.pick {
+  display: flex; flex-direction: column; gap: 6px; padding: 22px 20px;
+  border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 2px;
+  background: var(--surface); transition: border-color .2s, transform .2s;
+}
+.pick:hover { transform: translateY(-2px); }
+.pick.k-pareve { border-top-color: var(--pareve); }
+.pick.k-dairy { border-top-color: var(--dairy); }
+.pick-name { font-family: "Frank Ruhl Libre", serif; font-size: 1.55rem; font-weight: 700; }
+.pick-hint { color: var(--muted); font-size: .9rem; }
+.pick .cnt { margin-top: 12px; color: var(--muted); font-size: .85rem; }
+
+.chips-xl { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.chip-xl {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 18px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); font-weight: 500; transition: border-color .2s, background .2s;
+}
+.chip-xl span { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.chip-xl:hover { border-color: var(--ink); background: var(--surface-2); }
+
+/* Letter marks replace emoji placeholders */
+.thumb:has(.ph-initial) { background: none; }
+.ph-initial {
+  width: 100%; height: 100%; display: grid; place-items: center;
+  font-family: "Frank Ruhl Libre", serif; font-size: 5.5rem; font-weight: 500; line-height: 1;
+}
+.ph-initial.k-pareve { background: var(--pareve-soft); color: var(--pareve); }
+.ph-initial.k-dairy { background: var(--dairy-soft); color: var(--dairy); }
+.recipe-hero:has(.ph-initial) { min-height: 0; aspect-ratio: 16 / 7; }
+.recipe-hero .ph-initial { font-size: clamp(6rem, 18vw, 10rem); }
+.recipe-hero .ph-initial.k-pareve { background: var(--pareve-soft); }
+.recipe-hero .ph-initial.k-dairy { background: var(--dairy-soft); }
+
+@media (max-width: 560px) {
+  .index a { grid-template-columns: 34px 1fr auto 18px; padding: 14px 2px; }
+  .pair { grid-template-columns: 1fr; }
+}
+.index .arr { display: none; }
+.index a { grid-template-columns: 44px 1fr auto; }
+.index a:hover .cnt { color: var(--accent); }

@@ -162,7 +162,7 @@
   function card(r) {
     const img = r.image
       ? `<img src="${esc(r.image)}" alt="${esc(r.title)}" loading="lazy">`
-      : `<div class="ph">${ICON_OF[r.type] || '🍰'}</div>`;
+      : initialMark(r);
     return `
       <a class="recipe-card" href="#/recipe/${esc(r.id)}">
         <div class="thumb">${img}</div>
@@ -177,6 +177,11 @@
       </a>`;
   }
 
+  function initialMark(r) {
+    const ch = (r.title || '?').trim().charAt(0) || '?';
+    return `<div class="ph-initial k-${r.kosher === 'פרווה' ? 'pareve' : 'dairy'}" aria-hidden="true">${esc(ch)}</div>`;
+  }
+
   function viewHome() {
     const recipes = loadRecipes().sort((a, b) => b.createdAt - a.createdAt);
     const count = f => recipes.filter(f).length;
@@ -185,60 +190,61 @@
 
     return `
       <section class="hero">
-        <p class="eyebrow">הספר האישי שלי</p>
-        <h1>מה נכין היום?</h1>
-        <p class="lead">${total ? `יש כאן ${total} מתכונים. חפשי לפי סוג, כשרות או שיטת הכנה.` : 'הספר עדיין ריק. הוסיפי את המתכון הראשון שלך.'}</p>
-        <form class="search" data-form="search" role="search">
-          <input type="search" name="q" placeholder="חיפוש מתכון או מרכיב..." aria-label="חיפוש">
-          <button class="btn btn-primary btn-sm" type="submit">חפש</button>
-        </form>
-      </section>
-
-      <section class="block">
-        <div class="section-head"><h2>סוג מאפה</h2></div>
-        <div class="grid">
-          ${TYPES.map(t => `
-            <a class="cat" href="#/list?type=${encodeURIComponent(t.name)}">
-              <span class="ico">${t.icon}</span>
-              <strong>${esc(t.name)}</strong>
-              <span class="count">${count(r => r.type === t.name)} מתכונים</span>
-            </a>`).join('')}
+        <div class="hero-copy">
+          <p class="eyebrow">הספר האישי</p>
+          <h1>מה נכין <em>היום?</em></h1>
+          <p class="lead">${total ? `${total} מתכונים בספר. חפשי לפי סוג, כשרות או שיטת הכנה.` : 'הספר עדיין ריק. הוסיפי את המתכון הראשון.'}</p>
+          <form class="search-line" data-form="search" role="search">
+            <input type="search" name="q" placeholder="חפשי מתכון או מרכיב" aria-label="חיפוש">
+            <button class="search-go" type="submit" aria-label="חיפוש">←</button>
+          </form>
         </div>
       </section>
 
       <section class="block">
-        <div class="section-head"><h2>כשרות</h2></div>
-        <div class="grid two">
-          ${KOSHER.map(k => `
-            <a class="cat kosher-${k.name === 'פרווה' ? 'pareve' : 'dairy'}" href="#/list?kosher=${encodeURIComponent(k.name)}">
-              <span class="ico">${k.icon}</span>
-              <strong>${esc(k.name)}</strong>
-              <span class="muted small">${esc(k.hint)}</span>
-              <span class="count">${count(r => r.kosher === k.name)} מתכונים</span>
-            </a>`).join('')}
+        <header class="sec"><h2>סוגי מאפה</h2><span class="sec-note">${total} מתכונים</span></header>
+        <ol class="index">
+          ${TYPES.map((t, i) => `
+            <li>
+              <a href="#/list?type=${encodeURIComponent(t.name)}">
+                <span class="num">${String(i + 1).padStart(2, '0')}</span>
+                <span class="name">${esc(t.name)}</span>
+                <span class="cnt">${count(r => r.type === t.name)}</span>
+                <span class="arr" aria-hidden="true">←</span>
+              </a>
+            </li>`).join('')}
+        </ol>
+      </section>
+
+      <section class="block split">
+        <div>
+          <header class="sec"><h2>כשרות</h2></header>
+          <div class="pair">
+            ${KOSHER.map(k => `
+              <a class="pick k-${k.name === 'פרווה' ? 'pareve' : 'dairy'}" href="#/list?kosher=${encodeURIComponent(k.name)}">
+                <span class="pick-name">${esc(k.name)}</span>
+                <span class="pick-hint">${esc(k.hint)}</span>
+                <span class="cnt">${count(r => r.kosher === k.name)} מתכונים</span>
+              </a>`).join('')}
+          </div>
+        </div>
+        <div>
+          <header class="sec"><h2>שיטת הכנה</h2></header>
+          <div class="chips-xl">
+            ${METHODS.map(m => `
+              <a class="chip-xl" href="#/list?method=${encodeURIComponent(m.name)}">${esc(m.name)} <span>${count(r => r.method === m.name)}</span></a>`).join('')}
+          </div>
         </div>
       </section>
 
       <section class="block">
-        <div class="section-head"><h2>שיטת הכנה</h2></div>
-        <div class="grid">
-          ${METHODS.map(m => `
-            <a class="cat" href="#/list?method=${encodeURIComponent(m.name)}">
-              <span class="ico">${m.icon}</span>
-              <strong>${esc(m.name)}</strong>
-              <span class="count">${count(r => r.method === m.name)} מתכונים</span>
-            </a>`).join('')}
-        </div>
-      </section>
-
-      <section class="block">
-        <div class="section-head">
+        <header class="sec">
           <h2>נוספו לאחרונה</h2>
-          ${total > 6 ? '<a class="btn btn-ghost btn-sm" href="#/list">לכל המתכונים</a>' : ''}
-        </div>
+          ${total > 6 ? '<a class="sec-link" href="#/list">לכל המתכונים ←</a>' : ''}
+        </header>
         ${recent.length
           ? `<div class="recipes">${recent.map(card).join('')}</div>`
-          : `<div class="empty"><div class="big">🥄</div><p>עוד אין מתכונים.</p><p><a class="btn btn-primary btn-sm" href="#/new">הוסיפי מתכון ראשון</a></p></div>`}
+          : `<div class="empty"><p>עוד אין מתכונים.</p><p><a class="btn btn-primary btn-sm" href="#/new">הוסיפי מתכון ראשון</a></p></div>`}
       </section>
 
       <footer class="footer-tools">
@@ -303,7 +309,7 @@
     const factor = servings / (r.servings || 1);
     const hero = r.image
       ? `<img src="${esc(r.image)}" alt="${esc(r.title)}">`
-      : `<div class="ph">${ICON_OF[r.type] || '🍰'}</div>`;
+      : initialMark(r);
 
     return `
       <a class="back" href="#/">→ חזרה</a>
