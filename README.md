@@ -28,3 +28,8 @@ python -m http.server 5180
 - `index.html` - שלד הדף
 - `styles.css` - עיצוב (צבעים ב-CSS variables, תמיכה במצב כהה)
 - `app.js` - הלוגיקה: תצוגות, שמירה, טיימרים, גיבוי
+
+## Updating the live app
+Phones keep a copy of the app. After changing `styles.css` or `app.js`, change the `?v=` tag
+in `index.html` (three places) and in `sw.js` (ASSETS), and bump `CACHE` in `sw.js`,
+so installed apps pick up the new files.
