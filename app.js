@@ -220,8 +220,8 @@
     return `
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">אז תגידי אביגיל הצודקת הרזה והחטובה</p>
-          <h1>מה נכין <em>היום?</em></h1>
+          <p class="eyebrow">אז <b class="pk">תגידי</b> אביגיל <b class="pk">הצודקת</b> הרזה <b class="pk">והחטובה</b></p>
+          <h1>מה <b class="pk">נכין</b> היום?</h1>
           <p class="lead">${total ? `${total} מתכונים בספר. חפשי לפי קטגוריה, כשרות או שיטת הכנה.` : 'הספר עדיין ריק. הוסיפי את המתכון הראשון.'}</p>
           <form class="search-line" data-form="search" role="search">
             <input type="search" name="q" placeholder="חפשי מתכון או מרכיב" aria-label="חיפוש">
