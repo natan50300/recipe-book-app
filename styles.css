@@ -790,3 +790,52 @@ body { background: var(--bg); font-feature-settings: "ss01"; }
 /* Hero photo: keep the spoon in frame on tall (phone) and narrow (desktop) crops */
 .hero::after { background-size: auto 100%; background-size: cover; }
 @media (max-width: 819px) { .hero::after { background-position: 24% 50%; } }
+
+/* =========================================================
+   v6 soft & warm: rounder shapes, friendlier colors.
+   Overrides earlier layers on purpose (kept at the end).
+   ========================================================= */
+:root {
+  --bg: #fbf3e8;
+  --surface: #fffdf8;
+  --surface-2: #fdf6ec;
+  --ink: #2b1d14;
+  --muted: #8a6f5c;
+  --line: #f0e2cf;
+  --accent: #e8573a;
+  --accent-ink: #fffaf3;
+  --accent-soft: #fde3d4;
+  --pareve: #3f9a6a;
+  --pareve-soft: #d9f2e3;
+  --dairy: #3f7fc4;
+  --dairy-soft: #dcebfa;
+  --radius: 28px;
+  --radius-sm: 18px;
+  --shadow: 0 2px 6px rgba(120, 60, 30, .06), 0 12px 30px rgba(120, 60, 30, .10);
+  --shadow-lg: 0 4px 10px rgba(120, 60, 30, .08), 0 24px 50px -12px rgba(120, 60, 30, .25);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a130e; --surface: #241a13; --surface-2: #2b1f16; --ink: #fbeee2;
+    --muted: #b49a86; --line: #3a2b20; --accent: #ff7a5c; --accent-ink: #1a0f08;
+    --accent-soft: #3d2519; --pareve: #6fd49c; --pareve-soft: #193324;
+    --dairy: #8dc0f2; --dairy-soft: #1b2c3d;
+  }
+}
+
+/* Rounder everywhere the earlier layers used sharp corners */
+.hero, .recipe-hero, .stat, .panel, .recipe-card, .step-cue, .notes, .step-cue,
+.timers-dock .tray, .tray { border-radius: var(--radius) !important; }
+.hero { margin: 12px 0 0; border-radius: 36px !important; overflow: hidden; }
+.hero::after { border-radius: 0; }
+.brand-mark { border-radius: 16px !important; }
+.btn, .search, .search-go, .chip, .tag { border-radius: 999px !important; }
+.btn { box-shadow: var(--shadow); }
+.btn-primary { box-shadow: 0 8px 18px -8px rgba(232, 87, 58, .55); }
+.steps li::before { border-radius: 14px !important; }
+.mini input, .photo img, .photo, input, textarea, select { border-radius: 16px !important; }
+.card, .row-item, .field { border-radius: var(--radius-sm) !important; }
+
+@media (max-width: 819px) {
+  .hero { margin: -16px -14px 0; border-radius: 0 0 36px 36px !important; }
+}
