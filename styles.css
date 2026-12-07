@@ -866,8 +866,11 @@ body { background: var(--bg); font-feature-settings: "ss01"; }
    App feel on phones: nothing wider than the screen, no
    sideways panning, no auto-zoom when typing.
    ========================================================= */
-html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+/* Overflow only on body (not html), so the page itself stays the one scroller.
+   Setting it on both made body a separate scroll box and broke touch scrolling. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior-y: none; }
+body { max-width: 100%; overflow-x: clip; }
+body { -webkit-tap-highlight-color: transparent; }
 .page, .form, .panel, .field, .row, .rows, .row-item, .photo, .form-actions { min-width: 0; max-width: 100%; }
 .form, .panel { grid-template-columns: minmax(0, 1fr); }
 .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
