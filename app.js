@@ -316,7 +316,7 @@
         </div>
         <h1>${esc(r.title)}</h1>
         <div class="actions">
-          <a class="btn btn-sm" href="#/edit/${esc(r.id)}">עריכה</a>
+          <a class="btn btn-sm btn-edit" href="#/edit/${esc(r.id)}">✎ עריכת מתכון</a>
           <button class="btn btn-sm btn-danger" data-action="delete" data-id="${esc(r.id)}">מחיקה</button>
         </div>
       </div>
@@ -566,34 +566,27 @@
   }
 
   function renderDock() {
-    const running = timers.filter(t => t.running).length;
-    const done = timers.filter(t => t.done).length;
-    timersEl.className = `dock ${dockOpen ? 'open' : ''}`;
+    const show = timers.length > 0 || dockOpen;
+    timersEl.className = `dock ${show ? 'show' : ''} ${dockOpen ? 'open' : ''}`;
     timersEl.innerHTML = `
-      <div class="dock-card">
-        <button class="dock-bar" data-action="dock-toggle" aria-expanded="${dockOpen}">
-          <span>⏱ טיימרים</span>
-          <span class="pill">${timers.length}${done ? ' · ⏰' : running ? ' · ▶' : ''}</span>
-        </button>
-        <div class="dock-body">
-          <form class="custom-timer" data-form="timer">
-            <input type="text" name="label" placeholder="שם (למשל: תנור)" aria-label="שם הטיימר">
-            <input type="number" name="min" min="1" max="600" placeholder="דקות" aria-label="דקות" required>
-            <button class="btn btn-primary btn-sm" type="submit">הפעל</button>
-          </form>
-          <div class="timer-list">
-            ${timers.length ? timers.map(t => `
-              <div class="timer ${t.done ? 'done' : ''}" data-tid="${t.id}">
-                <span class="label">${esc(t.label)}</span>
-                <span class="time">${t.done ? '00:00' : fmtSec(t.remaining)}</span>
-                <span class="ctrls">
-                  ${t.done ? '' : `<button class="btn btn-sm" data-action="timer-toggle" data-tid="${t.id}">${t.running ? 'עצירה' : 'המשך'}</button>`}
-                  <button class="btn btn-sm btn-ghost" data-action="timer-remove" data-tid="${t.id}" aria-label="מחיקה">✕</button>
-                </span>
-              </div>`).join('')
-              : '<p class="dock-empty">אין טיימרים פעילים. אפשר להפעיל טיימר מתוך שלב הכנה.</p>'}
-          </div>
-        </div>
+      <div class="tray" role="region" aria-label="טיימרים">
+        ${timers.map(t => `
+          <div class="tchip ${t.done ? 'done' : ''} ${t.running ? '' : 'paused'}" data-tid="${t.id}">
+            <span class="tlabel">${esc(t.label)}</span>
+            <span class="time">${t.done ? '00:00' : fmtSec(t.remaining)}</span>
+            ${t.done
+              ? `<button class="tbtn" data-action="timer-remove" data-tid="${t.id}" aria-label="סגירה">✓</button>`
+              : `<button class="tbtn" data-action="timer-toggle" data-tid="${t.id}" aria-label="${t.running ? 'השהיה' : 'המשך'}">${t.running ? '❚❚' : '▶'}</button>
+                 <button class="tbtn muted" data-action="timer-remove" data-tid="${t.id}" aria-label="ביטול">×</button>`}
+          </div>`).join('')}
+        ${dockOpen
+          ? `<form class="tform" data-form="timer">
+               <input type="text" name="label" placeholder="שם, למשל: תנור" aria-label="שם הטיימר" autocomplete="off">
+               <input type="number" name="min" min="1" max="600" placeholder="דק׳" aria-label="דקות" required>
+               <button class="tbtn go" type="submit" aria-label="הפעלה">▶</button>
+             </form>`
+          : ''}
+        <button class="tadd" data-action="dock-toggle" aria-expanded="${dockOpen}" aria-label="טיימר חדש">${dockOpen ? '×' : '+'}</button>
       </div>`;
   }
 
