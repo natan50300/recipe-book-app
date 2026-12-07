@@ -3,7 +3,6 @@
 
   /* ---------- Constants ---------- */
   const STORE_KEY = 'recipe-book.v1';
-  const SEED_KEY = 'recipe-book.seeded.v1';
 
   // Main categories, each with its sub-categories. A recipe stores both:
   // `category` (main) and `type` (sub).
@@ -130,48 +129,25 @@
   }
   const findRecipe = id => loadRecipes().find(r => r.id === id);
 
-  const SAMPLES = [
-    {
-      title: 'מוס שוקולד', type: 'קינוחים קרים', kosher: 'פרווה', method: 'ללא בישול',
-      prep: 20, cook: 0, servings: 4,
-      ingredients: ['200 גרם שוקולד מריר פרווה', '3 ביצים מופרדות', '3 כפות סוכר', '1 כף מים חמים'],
-      steps: [
-        'מפשירים את השוקולד במיקרוגל בהפסקות של 20 שניות ומערבבים עד שהוא חלק.',
-        'מוסיפים את החלמונים והמים ומערבבים היטב.',
-        'מקציפים את החלבונים עם הסוכר עד לקצף יציב ונוצץ.',
-        'מקפלים את הקצף לשוקולד בעדינות, בשלוש תוספות.',
-        'מערבבים בעדינות עד שהתערובת אחידה ומבריקה, ללא פסים בהירים.',
-        'מחלקים לכוסות ומקררים [120].',
-      ],
-      notes: 'אפשר להגיש עם קצפת פרווה ונענועי נענע.',
-    },
-    {
-      title: 'פאנה קוטה וניל', type: 'קינוחים קרים', kosher: 'חלבי', method: 'בישול',
-      prep: 15, cook: 5, servings: 4,
-      ingredients: ['400 מ"ל שמנת מתוקה', '100 מ"ל חלב', '70 גרם סוכר', '1 כפית תמצית וניל', '7 גרם ג׳לטין כשר (שקית אחת)', '3 כפות מים קרים'],
-      steps: [
-        'משרים את הג׳לטין במים הקרים ומחכים 5 דקות.',
-        'מחממים את השמנת, החלב והסוכר עד שמתחיל לבעבע קלות. לא מרתיחים.',
-        'מורידים מהאש ומוסיפים את הג׳לטין והוניל ומערבבים עד שהכל מתמוסס.',
-        'יוצקים לכוסות ומקררים [240].',
-      ],
-      notes: 'מגישים עם תותים טריים או רוטב פירות.',
-    },
-    {
-      title: 'עוגיות שוקולד צ׳יפס', type: 'עוגיות', kosher: 'פרווה', method: 'אפייה',
-      prep: 15, cook: 12, servings: 30,
-      ingredients: ['125 גרם מרגרינה פרווה רכה', '100 גרם סוכר חום', '100 גרם סוכר לבן', '1 ביצה', '1 כפית תמצית וניל', '200 גרם קמח', 'חצי כפית סודה לשתייה', 'קורט מלח', '150 גרם שוקולד צ׳יפס פרווה'],
-      steps: [
-        'מקציפים את המרגרינה עם שני הסוכרים עד לקרם בהיר.',
-        'מוסיפים את הביצה והוניל ומערבבים.',
-        'מוסיפים את הקמח, הסודה והמלח ומערבבים עד לבצק אחיד.',
-        'מוסיפים את שוקולד הצ׳יפס.',
-        'יוצרים כדורים ומניחים על נייר אפייה במרווחים.',
-        'אופים ב-180 מעלות [12] >> מוכנות כשהקצוות זהובים והמרכז עדיין רך מעט.',
-      ],
-      notes: 'הבצק טוב יותר אם נשאר במקרר חצי שעה לפני האפייה.',
-    },
+  // The book used to start with three example recipes. They are no longer added,
+  // and are removed once from devices that still have them. Matched by title and
+  // first ingredient, so a recipe someone wrote herself with the same name stays.
+  const OLD_SAMPLES = [
+    ['מוס שוקולד', '200 גרם שוקולד מריר פרווה'],
+    ['פאנה קוטה וניל', '400 מ"ל שמנת מתוקה'],
+    ['עוגיות שוקולד צ׳יפס', '125 גרם מרגרינה פרווה רכה'],
   ];
+  const SAMPLES_REMOVED_KEY = 'recipe-book.samples-removed.v1';
+  function removeOldSamplesOnce() {
+    try {
+      if (localStorage.getItem(SAMPLES_REMOVED_KEY)) return;
+      const isSample = r => OLD_SAMPLES.some(([t, ing]) => r.title === t && (r.ingredients || [])[0] === ing);
+      const list = loadRecipes();
+      const kept = list.filter(r => !isSample(r));
+      if (kept.length !== list.length) saveRecipes(kept);
+      localStorage.setItem(SAMPLES_REMOVED_KEY, '1');
+    } catch { /* storage blocked */ }
+  }
 
   // One-time move of saved recipes to the main/sub category layout.
   const MIGRATED_KEY = 'recipe-book.categories.v2';
@@ -184,16 +160,6 @@
     } catch { /* storage blocked */ }
   }
 
-  function seedIfNeeded() {
-    try {
-      if (localStorage.getItem(SEED_KEY)) return;
-      if (loadRecipes().length === 0) {
-        const now = Date.now();
-        saveRecipes(SAMPLES.map((s, i) => normalize({ ...s, id: uid(), createdAt: now - i * 1000 })));
-      }
-      localStorage.setItem(SEED_KEY, '1');
-    } catch { /* storage blocked: app still works without samples */ }
-  }
 
   function normalize(r) {
     let type = RENAMED_SUB[r.type] || r.type || '';
@@ -891,7 +857,7 @@
   window.addEventListener('storage', e => { if (e.key === STORE_KEY) render(); });
   setInterval(tickTimers, 250);
 
-  seedIfNeeded();
+  removeOldSamplesOnce();
   migrateIfNeeded();
   renderDock();
   render();
