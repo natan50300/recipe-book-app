@@ -861,3 +861,26 @@ body { background: var(--bg); font-feature-settings: "ss01"; }
     background: linear-gradient(to top, rgba(61, 29, 46, .92) 10%, rgba(61, 29, 46, .4) 60%, rgba(61, 29, 46, .08));
   }
 }
+
+/* =========================================================
+   App feel on phones: nothing wider than the screen, no
+   sideways panning, no auto-zoom when typing.
+   ========================================================= */
+html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+.page, .form, .panel, .field, .row, .rows, .row-item, .photo, .form-actions { min-width: 0; max-width: 100%; }
+.form, .panel { grid-template-columns: minmax(0, 1fr); }
+.row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+input, select, textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.field input:not([type="radio"]):not([type="checkbox"]), .field select, .field textarea { width: 100%; }
+.radios label { position: relative; }
+.radios input[type="radio"] { width: 1px; height: 1px; inset: 0; }
+.row-item { flex-wrap: wrap; }
+.row-item > input[type="text"] { flex: 1 1 160px; min-width: 0; }
+.photo { flex-wrap: wrap; }
+.photo input[type="file"] { max-width: 100%; }
+.dock { max-width: 100vw; }
+@media (max-width: 560px) {
+  /* 16px stops iPhone from zooming into a field when it is tapped */
+  input, select, textarea { font-size: 16px; }
+}
