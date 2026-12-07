@@ -843,7 +843,7 @@ body { background: var(--bg); font-feature-settings: "ss01"; }
 /* Category photos on the home list and the pink hero background */
 .hero { --hero-image: url("images/hero-pink.jpg"); }
 .index a { gap: 14px; grid-template-columns: 44px 84px 1fr auto 24px; }
-.index a:has(.cat-thumb) .arr { display: block; }
+.index a .arr { display: block; }
 .cat-thumb {
   width: 84px; height: 62px; flex: 0 0 84px; object-fit: cover;
   border-radius: 18px; box-shadow: var(--shadow);
@@ -852,4 +852,12 @@ body { background: var(--bg); font-feature-settings: "ss01"; }
   .cat-thumb { width: 64px; height: 48px; flex-basis: 64px; }
   .index a { grid-template-columns: 30px 64px 1fr auto; }
   .index a .arr { display: none; }
+}
+
+/* Phone hero: plum-tinted overlay so the pink photo stays pink */
+@media (max-width: 819px) {
+  .hero { background: var(--bg); }
+  .hero::before {
+    background: linear-gradient(to top, rgba(61, 29, 46, .92) 10%, rgba(61, 29, 46, .4) 60%, rgba(61, 29, 46, .08));
+  }
 }
