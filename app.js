@@ -1,0 +1,712 @@
+(() => {
+  'use strict';
+
+  /* ---------- Constants ---------- */
+  const STORE_KEY = 'recipe-book.v1';
+  const SEED_KEY = 'recipe-book.seeded.v1';
+
+  const TYPES = [
+    { name: 'עוגות', icon: '🎂' },
+    { name: 'עוגיות', icon: '🍪' },
+    { name: 'קינוחי בצק', icon: '🥐' },
+    { name: 'מאפים', icon: '🥧' },
+    { name: 'קינוחים קרים', icon: '🍮' },
+    { name: 'קינוחים חמים', icon: '🥣' },
+    { name: 'אחר', icon: '✨' },
+  ];
+  const KOSHER = [
+    { name: 'פרווה', icon: '🌿', hint: 'בלי חלב ומוצריו' },
+    { name: 'חלבי', icon: '🥛', hint: 'עם חלב ומוצריו' },
+  ];
+  const METHODS = [
+    { name: 'אפייה', icon: '♨️' },
+    { name: 'בישול', icon: '🍳' },
+    { name: 'טיגון', icon: '🥞' },
+    { name: 'ללא בישול', icon: '🧊' },
+  ];
+  const ICON_OF = Object.fromEntries([...TYPES, ...KOSHER, ...METHODS].map(x => [x.name, x.icon]));
+
+  /* ---------- Helpers ---------- */
+  const app = document.getElementById('app');
+  const timersEl = document.getElementById('timers');
+  const toastEl = document.getElementById('toast');
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const lines = s => String(s ?? '').split('\n').map(l => l.trim()).filter(Boolean);
+  const totalTime = r => (Number(r.prep) || 0) + (Number(r.cook) || 0);
+
+  function formatMin(m) {
+    m = Number(m) || 0;
+    if (!m) return 'ללא';
+    if (m < 60) return `${m} דק׳`;
+    const h = Math.floor(m / 60), rest = m % 60;
+    return `${h} שע׳${rest ? ` ${rest} דק׳` : ''}`;
+  }
+  function fmtSec(total) {
+    total = Math.max(0, Math.ceil(total));
+    const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  }
+  function scaleLine(line, factor) {
+    if (factor === 1) return line;
+    return line.replace(/^(\d+(?:\.\d+)?)/, n => {
+      const v = parseFloat(n) * factor;
+      return String(Math.round(v * 100) / 100);
+    });
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  /* ---------- Storage ---------- */
+  function loadRecipes() {
+    try {
+      const list = JSON.parse(localStorage.getItem(STORE_KEY));
+      return Array.isArray(list) ? list : [];
+    } catch { return []; }
+  }
+  function saveRecipes(list) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(list));
+      return true;
+    } catch {
+      toast('אין מקום לשמור. כדאי למחוק תמונה גדולה או לגבות את הספר');
+      return false;
+    }
+  }
+  const findRecipe = id => loadRecipes().find(r => r.id === id);
+
+  const SAMPLES = [
+    {
+      title: 'מוס שוקולד', type: 'קינוחים קרים', kosher: 'פרווה', method: 'ללא בישול',
+      prep: 20, cook: 0, servings: 4,
+      ingredients: ['200 גרם שוקולד מריר פרווה', '3 ביצים מופרדות', '3 כפות סוכר', '1 כף מים חמים'],
+      steps: [
+        'מפשירים את השוקולד במיקרוגל בהפסקות של 20 שניות ומערבבים עד שהוא חלק.',
+        'מוסיפים את החלמונים והמים ומערבבים היטב.',
+        'מקציפים את החלבונים עם הסוכר עד לקצף יציב ונוצץ.',
+        'מקפלים את הקצף לשוקולד בעדינות, בשלוש תוספות.',
+        'מחלקים לכוסות ומקררים [120].',
+      ],
+      notes: 'אפשר להגיש עם קצפת פרווה ונענועי נענע.',
+    },
+    {
+      title: 'פאנה קוטה וניל', type: 'קינוחים קרים', kosher: 'חלבי', method: 'בישול',
+      prep: 15, cook: 5, servings: 4,
+      ingredients: ['400 מ"ל שמנת מתוקה', '100 מ"ל חלב', '70 גרם סוכר', '1 כפית תמצית וניל', '7 גרם ג׳לטין כשר (שקית אחת)', '3 כפות מים קרים'],
+      steps: [
+        'משרים את הג׳לטין במים הקרים ומחכים 5 דקות.',
+        'מחממים את השמנת, החלב והסוכר עד שמתחיל לבעבע קלות. לא מרתיחים.',
+        'מורידים מהאש ומוסיפים את הג׳לטין והוניל ומערבבים עד שהכל מתמוסס.',
+        'יוצקים לכוסות ומקררים [240].',
+      ],
+      notes: 'מגישים עם תותים טריים או רוטב פירות.',
+    },
+    {
+      title: 'עוגיות שוקולד צ׳יפס', type: 'עוגיות', kosher: 'פרווה', method: 'אפייה',
+      prep: 15, cook: 12, servings: 30,
+      ingredients: ['125 גרם מרגרינה פרווה רכה', '100 גרם סוכר חום', '100 גרם סוכר לבן', '1 ביצה', '1 כפית תמצית וניל', '200 גרם קמח', 'חצי כפית סודה לשתייה', 'קורט מלח', '150 גרם שוקולד צ׳יפס פרווה'],
+      steps: [
+        'מקציפים את המרגרינה עם שני הסוכרים עד לקרם בהיר.',
+        'מוסיפים את הביצה והוניל ומערבבים.',
+        'מוסיפים את הקמח, הסודה והמלח ומערבבים עד לבצק אחיד.',
+        'מוסיפים את שוקולד הצ׳יפס.',
+        'יוצרים כדורים ומניחים על נייר אפייה במרווחים.',
+        'אופים ב-180 מעלות [12] עד שהקצוות מזהיבים.',
+      ],
+      notes: 'הבצק טוב יותר אם נשאר במקרר חצי שעה לפני האפייה.',
+    },
+  ];
+
+  function seedIfNeeded() {
+    try {
+      if (localStorage.getItem(SEED_KEY)) return;
+      if (loadRecipes().length === 0) {
+        const now = Date.now();
+        saveRecipes(SAMPLES.map((s, i) => normalize({ ...s, id: uid(), createdAt: now - i * 1000 })));
+      }
+      localStorage.setItem(SEED_KEY, '1');
+    } catch { /* storage blocked: app still works without samples */ }
+  }
+
+  function normalize(r) {
+    return {
+      id: r.id || uid(),
+      title: String(r.title || '').trim(),
+      type: r.type || 'אחר',
+      kosher: r.kosher || 'פרווה',
+      method: r.method || 'אפייה',
+      prep: Number(r.prep) || 0,
+      cook: Number(r.cook) || 0,
+      servings: Number(r.servings) || 1,
+      ingredients: Array.isArray(r.ingredients) ? r.ingredients.map(String) : [],
+      steps: (Array.isArray(r.steps) ? r.steps : []).map(s =>
+        typeof s === 'string' ? { text: s, minutes: 0 } : { text: String(s.text || ''), minutes: Number(s.minutes) || 0 }),
+      notes: String(r.notes || ''),
+      image: r.image || null,
+      createdAt: r.createdAt || Date.now(),
+    };
+  }
+
+  /* ---------- Views ---------- */
+  function card(r) {
+    const img = r.image
+      ? `<img src="${esc(r.image)}" alt="${esc(r.title)}" loading="lazy">`
+      : `<div class="ph">${ICON_OF[r.type] || '🍰'}</div>`;
+    return `
+      <a class="recipe-card" href="#/recipe/${esc(r.id)}">
+        <div class="thumb">${img}</div>
+        <div class="card-body">
+          <h3>${esc(r.title)}</h3>
+          <div class="chips">
+            <span class="chip ${r.kosher === 'פרווה' ? 'k-pareve' : 'k-dairy'}">${esc(r.kosher)}</span>
+            <span class="chip">${esc(r.type)}</span>
+          </div>
+          <p class="muted small">⏱ ${formatMin(totalTime(r))} · ${esc(r.method)}</p>
+        </div>
+      </a>`;
+  }
+
+  function viewHome() {
+    const recipes = loadRecipes().sort((a, b) => b.createdAt - a.createdAt);
+    const count = f => recipes.filter(f).length;
+    const total = recipes.length;
+    const recent = recipes.slice(0, 6);
+
+    return `
+      <section class="hero">
+        <p class="eyebrow">הספר האישי שלי</p>
+        <h1>מה נכין היום?</h1>
+        <p class="lead">${total ? `יש כאן ${total} מתכונים. חפשי לפי סוג, כשרות או שיטת הכנה.` : 'הספר עדיין ריק. הוסיפי את המתכון הראשון שלך.'}</p>
+        <form class="search" data-form="search" role="search">
+          <input type="search" name="q" placeholder="חיפוש מתכון או מרכיב..." aria-label="חיפוש">
+          <button class="btn btn-primary btn-sm" type="submit">חפש</button>
+        </form>
+      </section>
+
+      <section class="block">
+        <div class="section-head"><h2>סוג מאפה</h2></div>
+        <div class="grid">
+          ${TYPES.map(t => `
+            <a class="cat" href="#/list?type=${encodeURIComponent(t.name)}">
+              <span class="ico">${t.icon}</span>
+              <strong>${esc(t.name)}</strong>
+              <span class="count">${count(r => r.type === t.name)} מתכונים</span>
+            </a>`).join('')}
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="section-head"><h2>כשרות</h2></div>
+        <div class="grid two">
+          ${KOSHER.map(k => `
+            <a class="cat kosher-${k.name === 'פרווה' ? 'pareve' : 'dairy'}" href="#/list?kosher=${encodeURIComponent(k.name)}">
+              <span class="ico">${k.icon}</span>
+              <strong>${esc(k.name)}</strong>
+              <span class="muted small">${esc(k.hint)}</span>
+              <span class="count">${count(r => r.kosher === k.name)} מתכונים</span>
+            </a>`).join('')}
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="section-head"><h2>שיטת הכנה</h2></div>
+        <div class="grid">
+          ${METHODS.map(m => `
+            <a class="cat" href="#/list?method=${encodeURIComponent(m.name)}">
+              <span class="ico">${m.icon}</span>
+              <strong>${esc(m.name)}</strong>
+              <span class="count">${count(r => r.method === m.name)} מתכונים</span>
+            </a>`).join('')}
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="section-head">
+          <h2>נוספו לאחרונה</h2>
+          ${total > 6 ? '<a class="btn btn-ghost btn-sm" href="#/list">לכל המתכונים</a>' : ''}
+        </div>
+        ${recent.length
+          ? `<div class="recipes">${recent.map(card).join('')}</div>`
+          : `<div class="empty"><div class="big">🥄</div><p>עוד אין מתכונים.</p><p><a class="btn btn-primary btn-sm" href="#/new">הוסיפי מתכון ראשון</a></p></div>`}
+      </section>
+
+      <footer class="footer-tools">
+        <span class="muted small">המתכונים נשמרים בדפדפן הזה. כדאי לגבות מדי פעם.</span>
+        <div class="actions">
+          <button class="btn btn-sm" data-action="export">גיבוי (הורדה)</button>
+          <label class="btn btn-sm" style="cursor:pointer">שחזור מגיבוי
+            <input type="file" accept="application/json" data-action="import" hidden>
+          </label>
+        </div>
+      </footer>`;
+  }
+
+  function viewList(params) {
+    const type = params.get('type') || '';
+    const kosher = params.get('kosher') || '';
+    const method = params.get('method') || '';
+    const q = (params.get('q') || '').trim();
+
+    let list = loadRecipes().sort((a, b) => b.createdAt - a.createdAt);
+    if (type) list = list.filter(r => r.type === type);
+    if (kosher) list = list.filter(r => r.kosher === kosher);
+    if (method) list = list.filter(r => r.method === method);
+    if (q) {
+      const needle = q.toLowerCase();
+      list = list.filter(r => r.title.toLowerCase().includes(needle) || r.ingredients.some(i => i.toLowerCase().includes(needle)));
+    }
+
+    const heading = [type, kosher, method].filter(Boolean).join(' · ') || (q ? `תוצאות עבור "${q}"` : 'כל המתכונים');
+    const qs = (over) => {
+      const p = new URLSearchParams({ type, kosher, method, q, ...over });
+      [...p.keys()].forEach(k => { if (!p.get(k)) p.delete(k); });
+      return '#/list' + (p.toString() ? '?' + p.toString() : '');
+    };
+
+    return `
+      <a class="back" href="#/">→ חזרה לדף הבית</a>
+      <div class="section-head"><h1 style="font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800">${esc(heading)}</h1><span class="muted">${list.length} מתכונים</span></div>
+      <form class="search" data-form="search" role="search" style="margin-top:0">
+        <input type="search" name="q" value="${esc(q)}" placeholder="חיפוש בתוך הרשימה..." aria-label="חיפוש">
+        ${type ? `<input type="hidden" name="type" value="${esc(type)}">` : ''}
+        ${kosher ? `<input type="hidden" name="kosher" value="${esc(kosher)}">` : ''}
+        ${method ? `<input type="hidden" name="method" value="${esc(method)}">` : ''}
+        <button class="btn btn-primary btn-sm" type="submit">חפש</button>
+      </form>
+      <div class="filters">
+        <a href="${qs({ kosher: '' })}"><span class="chip ${kosher ? '' : 'on'}">כל הכשרויות</span></a>
+        ${KOSHER.map(k => `<a href="${qs({ kosher: k.name })}"><span class="chip ${kosher === k.name ? 'on' : ''}">${esc(k.name)}</span></a>`).join('')}
+        ${METHODS.map(m => `<a href="${qs({ method: m.name })}"><span class="chip ${method === m.name ? 'on' : ''}">${esc(m.name)}</span></a>`).join('')}
+      </div>
+      <div style="height:18px"></div>
+      ${list.length
+        ? `<div class="recipes">${list.map(card).join('')}</div>`
+        : `<div class="empty"><div class="big">🔎</div><p>לא נמצאו מתכונים.</p></div>`}`;
+  }
+
+  let servingsFor = {};
+  function viewRecipe(id) {
+    const r = findRecipe(id);
+    if (!r) return `<a class="back" href="#/">→ חזרה</a><div class="empty"><p>המתכון לא נמצא.</p></div>`;
+    const servings = servingsFor[id] ?? r.servings;
+    const factor = servings / (r.servings || 1);
+    const hero = r.image
+      ? `<img src="${esc(r.image)}" alt="${esc(r.title)}">`
+      : `<div class="ph">${ICON_OF[r.type] || '🍰'}</div>`;
+
+    return `
+      <a class="back" href="#/">→ חזרה</a>
+      <div class="recipe-hero">${hero}</div>
+      <div class="recipe-title">
+        <div class="chips">
+          <span class="chip ${r.kosher === 'פרווה' ? 'k-pareve' : 'k-dairy'}">${esc(r.kosher)}</span>
+          <span class="chip">${esc(r.type)}</span>
+          <span class="chip">${esc(r.method)}</span>
+        </div>
+        <h1>${esc(r.title)}</h1>
+        <div class="actions">
+          <a class="btn btn-sm" href="#/edit/${esc(r.id)}">עריכה</a>
+          <button class="btn btn-sm btn-danger" data-action="delete" data-id="${esc(r.id)}">מחיקה</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span>הכנה</span><strong>${formatMin(r.prep)}</strong></div>
+        <div class="stat"><span>בישול / אפייה</span><strong>${formatMin(r.cook)}</strong></div>
+        <div class="stat"><span>סה״כ</span><strong>${formatMin(totalTime(r))}</strong></div>
+        <div class="stat">
+          <span>מנות</span>
+          <div class="servings">
+            <button class="btn btn-icon btn-sm" data-action="servings" data-id="${esc(r.id)}" data-delta="-1" aria-label="פחות מנות">−</button>
+            <output>${servings}</output>
+            <button class="btn btn-icon btn-sm" data-action="servings" data-id="${esc(r.id)}" data-delta="1" aria-label="יותר מנות">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <section class="panel">
+          <h2>רכיבים</h2>
+          <ul class="ingredients">
+            ${r.ingredients.map((ing, i) => `
+              <li><label><input type="checkbox" id="ing-${i}"><span>${esc(scaleLine(ing, factor))}</span></label></li>`).join('')}
+          </ul>
+        </section>
+
+        <section class="panel">
+          <h2>הכנה</h2>
+          <ol class="steps">
+            ${r.steps.map(s => `
+              <li>
+                <div>
+                  <div class="step-text">${esc(s.text)}</div>
+                  ${s.minutes ? `<button class="btn btn-sm step-timer" data-action="timer" data-min="${s.minutes}" data-label="${esc(r.title)}: ${esc(s.text.slice(0, 30))}">⏱ הפעל טיימר ${formatMin(s.minutes)}</button>` : ''}
+                </div>
+              </li>`).join('')}
+          </ol>
+          ${r.notes ? `<div class="notes"><strong>הערות</strong><p>${esc(r.notes)}</p></div>` : ''}
+        </section>
+      </div>`;
+  }
+
+  function viewForm(id) {
+    const r = id ? findRecipe(id) : null;
+    const v = r || { title: '', type: 'עוגות', kosher: 'פרווה', method: 'אפייה', prep: '', cook: '', servings: 4, ingredients: [], steps: [], notes: '', image: null };
+    const stepsText = v.steps.map(s => s.minutes ? `${s.text} [${s.minutes}]` : s.text).join('\n');
+    const preview = v.image
+      ? `<img id="photo-preview" src="${esc(v.image)}" alt="">`
+      : `<div class="ph-empty" id="photo-preview">אין תמונה</div>`;
+
+    return `
+      <a class="back" href="${r ? '#/recipe/' + esc(r.id) : '#/'}">→ חזרה</a>
+      <h1 style="font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800;margin-top:6px">${r ? 'עריכת מתכון' : 'מתכון חדש'}</h1>
+      <form class="form" data-form="recipe" data-id="${esc(id || '')}">
+        <section class="panel">
+          <label class="field"><span>שם המתכון</span><input type="text" name="title" required value="${esc(v.title)}" placeholder="למשל: עוגת שוקולד פרווה"></label>
+
+          <div class="row">
+            <label class="field"><span>סוג</span>
+              <select name="type">${TYPES.map(t => `<option ${t.name === v.type ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
+            </label>
+            <label class="field"><span>שיטה</span>
+              <select name="method">${METHODS.map(m => `<option ${m.name === v.method ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>
+            </label>
+          </div>
+
+          <div class="field"><span>כשרות</span>
+            <div class="radios">
+              ${KOSHER.map(k => `<label><input type="radio" name="kosher" value="${esc(k.name)}" ${k.name === v.kosher ? 'checked' : ''}><span>${esc(k.icon)} ${esc(k.name)}</span></label>`).join('')}
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="field"><span>זמן הכנה (דקות)</span><input type="number" name="prep" min="0" value="${esc(v.prep)}"></label>
+            <label class="field"><span>זמן בישול / אפייה (דקות)</span><input type="number" name="cook" min="0" value="${esc(v.cook)}"></label>
+            <label class="field"><span>מנות</span><input type="number" name="servings" min="1" value="${esc(v.servings)}"></label>
+          </div>
+
+          <div class="field"><span>תמונה (לא חובה)</span>
+            <div class="photo">
+              ${preview}
+              <div>
+                <input type="file" name="image" accept="image/*">
+                <small class="muted">התמונה תוקטן אוטומטית.</small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <label class="field"><span>רכיבים</span>
+            <textarea name="ingredients" placeholder="שורה לכל רכיב&#10;200 גרם שוקולד&#10;3 ביצים">${esc(v.ingredients.join('\n'))}</textarea>
+            <small>שורה לכל רכיב. מספר בתחילת השורה יוכפל אוטומטית כששינוי מספר המנות.</small>
+          </label>
+          <label class="field"><span>שלבי הכנה</span>
+            <textarea name="steps" placeholder="שלב לכל שורה&#10;מערבבים את החומרים [5]">${esc(stepsText)}</textarea>
+            <small>שלב לכל שורה. לטיימר: כתבי מספר דקות בסוגריים מרובעים בסוף השלב, למשל [12].</small>
+          </label>
+          <label class="field"><span>הערות (לא חובה)</span>
+            <textarea name="notes" style="min-height:90px">${esc(v.notes)}</textarea>
+          </label>
+        </section>
+
+        <div class="form-actions">
+          <a class="btn" href="${r ? '#/recipe/' + esc(r.id) : '#/'}">ביטול</a>
+          <button class="btn btn-primary" type="submit">שמירה</button>
+        </div>
+      </form>`;
+  }
+
+  /* ---------- Router ---------- */
+  function render() {
+    const [path, qs = ''] = location.hash.slice(1).split('?');
+    const params = new URLSearchParams(qs);
+    const parts = path.split('/').filter(Boolean);
+    pendingImage = undefined;
+
+    let html;
+    if (parts[0] === 'recipe' && parts[1]) html = viewRecipe(parts[1]);
+    else if (parts[0] === 'new') html = viewForm(null);
+    else if (parts[0] === 'edit' && parts[1]) html = viewForm(parts[1]);
+    else if (parts[0] === 'list') html = viewList(params);
+    else html = viewHome();
+
+    app.innerHTML = html;
+    window.scrollTo(0, 0);
+    const titleEl = app.querySelector('h1');
+    document.title = titleEl ? `${titleEl.textContent} · המטבח שלי` : 'המטבח שלי';
+  }
+
+  /* ---------- Image compression ---------- */
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const max = 900;
+        const sc = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * sc);
+        c.height = Math.round(img.height * sc);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+      img.src = url;
+    });
+  }
+  let pendingImage; // undefined = unchanged, string = new photo
+
+  /* ---------- Backup ---------- */
+  function exportBackup() {
+    const data = { app: 'recipe-book', version: 1, exportedAt: new Date().toISOString(), recipes: loadRecipes() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `recipes-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function importBackup(file) {
+    file.text().then(text => {
+      const data = JSON.parse(text);
+      const incoming = Array.isArray(data) ? data : data.recipes;
+      if (!Array.isArray(incoming)) throw new Error('bad');
+      const byId = new Map(loadRecipes().map(r => [r.id, r]));
+      let added = 0;
+      incoming.map(normalize).filter(r => r.title).forEach(r => { if (!byId.has(r.id)) added++; byId.set(r.id, r); });
+      if (saveRecipes([...byId.values()])) { toast(`שוחזרו ${added} מתכונים חדשים`); render(); }
+    }).catch(() => toast('הקובץ לא נראה כמו גיבוי של הספר'));
+  }
+
+  /* ---------- Timers ---------- */
+  let timers = [];
+  let timerSeq = 0;
+  let dockOpen = false;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch { audioCtx = null; }
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+  }
+  function beep() {
+    if (!audioCtx) return;
+    for (let i = 0; i < 3; i++) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; g.gain.value = 0.2;
+      o.connect(g); g.connect(audioCtx.destination);
+      const t = audioCtx.currentTime + i * 0.4;
+      o.start(t); o.stop(t + 0.25);
+    }
+  }
+
+  function startTimer(label, minutes) {
+    ensureAudio();
+    const secs = Math.max(1, Math.round(minutes * 60));
+    timers.push({ id: ++timerSeq, label, remaining: secs, endAt: Date.now() + secs * 1000, running: true, done: false });
+    dockOpen = true;
+    renderDock();
+  }
+  function toggleTimer(id) {
+    const t = timers.find(x => x.id === id);
+    if (!t || t.done) return;
+    if (t.running) {
+      t.remaining = Math.max(0, (t.endAt - Date.now()) / 1000);
+      t.running = false;
+    } else {
+      t.endAt = Date.now() + t.remaining * 1000;
+      t.running = true;
+    }
+    renderDock();
+  }
+  function removeTimer(id) {
+    timers = timers.filter(x => x.id !== id);
+    renderDock();
+  }
+  function tickTimers() {
+    let finished = false;
+    for (const t of timers) {
+      if (!t.running) continue;
+      const left = (t.endAt - Date.now()) / 1000;
+      if (left <= 0) {
+        t.running = false; t.done = true; t.remaining = 0; finished = true;
+        beep();
+        if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try { new Notification('הטיימר נגמר', { body: t.label }); } catch { /* ignore */ }
+        }
+        toast(`⏰ נגמר: ${t.label}`);
+      } else {
+        t.remaining = left;
+      }
+    }
+    if (finished) { dockOpen = true; renderDock(); return; }
+    // update numbers in place so the custom form keeps focus
+    timers.forEach(t => {
+      const el = timersEl.querySelector(`[data-tid="${t.id}"] .time`);
+      if (el) el.textContent = fmtSec(t.remaining);
+    });
+  }
+
+  function renderDock() {
+    const running = timers.filter(t => t.running).length;
+    const done = timers.filter(t => t.done).length;
+    timersEl.className = `dock ${dockOpen ? 'open' : ''}`;
+    timersEl.innerHTML = `
+      <div class="dock-card">
+        <button class="dock-bar" data-action="dock-toggle" aria-expanded="${dockOpen}">
+          <span>⏱ טיימרים</span>
+          <span class="pill">${timers.length}${done ? ' · ⏰' : running ? ' · ▶' : ''}</span>
+        </button>
+        <div class="dock-body">
+          <form class="custom-timer" data-form="timer">
+            <input type="text" name="label" placeholder="שם (למשל: תנור)" aria-label="שם הטיימר">
+            <input type="number" name="min" min="1" max="600" placeholder="דקות" aria-label="דקות" required>
+            <button class="btn btn-primary btn-sm" type="submit">הפעל</button>
+          </form>
+          <div class="timer-list">
+            ${timers.length ? timers.map(t => `
+              <div class="timer ${t.done ? 'done' : ''}" data-tid="${t.id}">
+                <span class="label">${esc(t.label)}</span>
+                <span class="time">${t.done ? '00:00' : fmtSec(t.remaining)}</span>
+                <span class="ctrls">
+                  ${t.done ? '' : `<button class="btn btn-sm" data-action="timer-toggle" data-tid="${t.id}">${t.running ? 'עצירה' : 'המשך'}</button>`}
+                  <button class="btn btn-sm btn-ghost" data-action="timer-remove" data-tid="${t.id}" aria-label="מחיקה">✕</button>
+                </span>
+              </div>`).join('')
+              : '<p class="dock-empty">אין טיימרים פעילים. אפשר להפעיל טיימר מתוך שלב הכנה.</p>'}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---------- Events ---------- */
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const action = el.dataset.action;
+
+    if (action === 'timer') { startTimer(el.dataset.label, Number(el.dataset.min)); toast('הטיימר פועל'); }
+    else if (action === 'timer-toggle') toggleTimer(Number(el.dataset.tid));
+    else if (action === 'timer-remove') removeTimer(Number(el.dataset.tid));
+    else if (action === 'dock-toggle') { dockOpen = !dockOpen; renderDock(); }
+    else if (action === 'servings') {
+      const id = el.dataset.id;
+      const r = findRecipe(id);
+      if (!r) return;
+      const cur = servingsFor[id] ?? r.servings;
+      servingsFor[id] = Math.max(1, cur + Number(el.dataset.delta));
+      render();
+    }
+    else if (action === 'delete') {
+      const id = el.dataset.id;
+      const r = findRecipe(id);
+      if (r && confirm(`למחוק את "${r.title}"? אי אפשר לשחזר.`)) {
+        saveRecipes(loadRecipes().filter(x => x.id !== id));
+        location.hash = '#/';
+      }
+    }
+    else if (action === 'export') exportBackup();
+  });
+
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.matches('input[data-action="import"]') && t.files[0]) importBackup(t.files[0]);
+    else if (t.matches('input[name="image"]') && t.files[0]) {
+      compressImage(t.files[0]).then(data => {
+        pendingImage = data;
+        const prev = document.getElementById('photo-preview');
+        if (prev) {
+          const img = document.createElement('img');
+          img.id = 'photo-preview'; img.src = data; img.alt = '';
+          prev.replaceWith(img);
+        }
+      }).catch(() => toast('לא הצלחתי לקרוא את התמונה'));
+    }
+  });
+
+  document.addEventListener('submit', e => {
+    const form = e.target;
+    const kind = form.dataset.form;
+    if (!kind) return;
+    e.preventDefault();
+
+    if (kind === 'search') {
+      const fd = new FormData(form);
+      const p = new URLSearchParams();
+      ['type', 'kosher', 'method'].forEach(k => { if (fd.get(k)) p.set(k, fd.get(k)); });
+      const q = String(fd.get('q') || '').trim();
+      if (q) p.set('q', q);
+      location.hash = '#/list' + (p.toString() ? '?' + p.toString() : '');
+      return;
+    }
+
+    if (kind === 'timer') {
+      const fd = new FormData(form);
+      const min = Number(fd.get('min'));
+      if (!(min > 0)) return toast('כמה דקות?');
+      startTimer(String(fd.get('label') || '').trim() || 'טיימר', min);
+      form.reset();
+      return;
+    }
+
+    if (kind === 'recipe') {
+      const fd = new FormData(form);
+      const title = String(fd.get('title') || '').trim();
+      if (!title) return toast('צריך לכתוב שם למתכון');
+      const ingredients = lines(fd.get('ingredients'));
+      if (!ingredients.length) return toast('צריך להוסיף לפחות רכיב אחד');
+      const steps = lines(fd.get('steps')).map(l => {
+        const m = l.match(/\[(\d+)\]\s*$/);
+        return m ? { text: l.slice(0, m.index).trim(), minutes: Number(m[1]) } : { text: l, minutes: 0 };
+      });
+      if (!steps.length) return toast('צריך להוסיף לפחות שלב אחד');
+
+      const editId = form.dataset.id || null;
+      const old = editId ? findRecipe(editId) : null;
+      const recipe = normalize({
+        id: editId || uid(),
+        title,
+        type: fd.get('type'),
+        kosher: fd.get('kosher'),
+        method: fd.get('method'),
+        prep: fd.get('prep'),
+        cook: fd.get('cook'),
+        servings: fd.get('servings'),
+        ingredients,
+        steps,
+        notes: fd.get('notes'),
+        image: pendingImage !== undefined ? pendingImage : (old ? old.image : null),
+        createdAt: old ? old.createdAt : Date.now(),
+      });
+
+      const list = loadRecipes();
+      const next = editId ? list.map(r => (r.id === editId ? recipe : r)) : [recipe, ...list];
+      if (saveRecipes(next)) {
+        if (editId) delete servingsFor[editId];
+        toast('המתכון נשמר');
+        location.hash = '#/recipe/' + recipe.id;
+      }
+    }
+  });
+
+  window.addEventListener('hashchange', render);
+  window.addEventListener('storage', e => { if (e.key === STORE_KEY) render(); });
+  setInterval(tickTimers, 250);
+
+  seedIfNeeded();
+  renderDock();
+  render();
+})();
