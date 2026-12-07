@@ -323,7 +323,7 @@
         <a role="listitem" class="subcat ${type ? '' : 'on'}" href="${qs({ type: '' })}">הכל <span>${inCat.length}</span></a>
         ${catObj.subs.map(s => `
           <a role="listitem" class="subcat ${type === s.name ? 'on' : ''}" href="${qs({ type: s.name })}">
-            ${s.img ? `<img src="${s.img}" alt="" loading="lazy">` : ''}${esc(s.name)} <span>${inCat.filter(r => r.type === s.name).length}</span>
+            <img src="${s.img || catObj.img}" alt="" loading="lazy">${esc(s.name)} <span>${inCat.filter(r => r.type === s.name).length}</span>
           </a>`).join('')}
       </div>` : '';
 

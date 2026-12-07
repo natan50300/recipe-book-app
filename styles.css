@@ -841,7 +841,7 @@ body { background: var(--bg); font-feature-settings: "ss01"; }
 }
 
 /* Category photos on the home list and the pink hero background */
-.hero { --hero-image: url("images/hero-pink.jpg"); }
+.hero { --hero-image: url("images/hero-foods.jpg"); }
 .index a { gap: 14px; grid-template-columns: 44px 84px 1fr auto 24px; }
 .index a .arr { display: block; }
 .cat-thumb {
