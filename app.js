@@ -220,7 +220,7 @@
     return `
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">אז <b class="pk">תגידי</b> אביגיל <b class="pk">הצודקת</b> הרזה <b class="pk">והחטובה</b></p>
+          <p class="eyebrow">תגידי <b class="pk">אביגיל</b> הצודקת <b class="pk">הרזה</b> והחטובה</p>
           <h1>מה <b class="pk">נכין</b> היום?</h1>
           <form class="search-line" data-form="search" role="search">
             <input type="search" name="q" placeholder="חפשי מתכון או מרכיב" aria-label="חיפוש">
