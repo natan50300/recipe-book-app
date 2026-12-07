@@ -970,3 +970,5 @@ a.chip { text-decoration: none; }
 }
 .hero .eyebrow { font-size: .88rem; position: relative; top: 8px; }
 @media (max-width: 819px) { .hero .eyebrow { font-size: .8rem; top: 7px; } }
+.hero .eyebrow { right: 12px; }
+@media (max-width: 819px) { .hero .eyebrow { right: 8px; } }
