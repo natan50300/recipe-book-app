@@ -1,6 +1,6 @@
 // Offline cache for the recipe book app shell.
-const CACHE = 'recipe-book-v12';
-const ASSETS = ['./', './index.html', './styles.css?v=20261208h', './app.js?v=20261208h', './manifest.json?v=5',
+const CACHE = 'recipe-book-v13';
+const ASSETS = ['./', './index.html', './styles.css?v=20261208i', './app.js?v=20261208i', './manifest.json?v=5',
   './app-icon-cake-192.png', './app-icon-cake-512.png', './images/hero-foods.jpg'];
 
 self.addEventListener('install', e => {
