@@ -796,15 +796,15 @@ body { background: var(--bg); font-feature-settings: "ss01"; }
    Overrides earlier layers on purpose (kept at the end).
    ========================================================= */
 :root {
-  --bg: #fdf0f5;
+  --bg: #fcebf5;
   --surface: #fffafc;
-  --surface-2: #fcebf2;
+  --surface-2: #fae2ee;
   --ink: #3d1d2e;
   --muted: #9a6a7e;
-  --line: #f6d7e3;
-  --accent: #e0457b;
+  --line: #f5cbe2;
+  --accent: #d81b84;
   --accent-ink: #fffaf3;
-  --accent-soft: #fde1ec;
+  --accent-soft: #fbd0e8;
   --pareve: #3f9a6a;
   --pareve-soft: #d9f2e3;
   --dairy: #3f7fc4;
@@ -817,8 +817,8 @@ body { background: var(--bg); font-feature-settings: "ss01"; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #22121a; --surface: #2d1822; --surface-2: #361f2b; --ink: #fde9f1;
-    --muted: #c09aab; --line: #47283a; --accent: #ff6fa0; --accent-ink: #22121a;
-    --accent-soft: #4a2238; --pareve: #6fd49c; --pareve-soft: #193324;
+    --muted: #c09aab; --line: #47283a; --accent: #ff4fb3; --accent-ink: #22121a;
+    --accent-soft: #4a1a3a; --pareve: #6fd49c; --pareve-soft: #193324;
     --dairy: #8dc0f2; --dairy-soft: #1b2c3d;
   }
 }
@@ -831,7 +831,7 @@ body { background: var(--bg); font-feature-settings: "ss01"; }
 .brand-mark { border-radius: 16px !important; }
 .btn, .search, .search-go, .chip, .tag { border-radius: 999px !important; }
 .btn { box-shadow: var(--shadow); }
-.btn-primary { box-shadow: 0 8px 18px -8px rgba(224, 69, 123, .5); }
+.btn-primary { box-shadow: 0 8px 18px -8px rgba(216, 27, 132, .5); }
 .steps li::before { border-radius: 14px !important; }
 .mini input, .photo img, .photo, input, textarea, select { border-radius: 16px !important; }
 .card, .row-item, .field { border-radius: var(--radius-sm) !important; }
