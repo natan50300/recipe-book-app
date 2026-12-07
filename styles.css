@@ -957,3 +957,6 @@ a.chip { text-decoration: none; }
 .hero .eyebrow, .hero .eyebrow + h1 { font-family: "Frank Ruhl Libre", Heebo, serif; }
 .hero .eyebrow { color: inherit; background: none; box-shadow: none; padding: 0; font-weight: 700; font-size: 1.05rem; }
 @media (max-width: 819px) { .hero .eyebrow { color: inherit; background: none; font-size: .95rem; } }
+.hero .eyebrow { font-size: .85rem; line-height: 1.1; margin-bottom: 0; }
+.hero .eyebrow + h1 { margin-top: 0; }
+@media (max-width: 819px) { .hero .eyebrow { font-size: .78rem; } }
