@@ -19,37 +19,37 @@
     { name: 'מאפים ולחמים', icon: '🥖', img: 'images/cat-pastries.jpg', subs: [
       'לחמים', 'חלות', 'פיתות ולאפות', 'לחמניות', 'בורקסים', 'פשטידות וקישים',
       'פיצות ופוקאצ׳ות', 'מאפי שמרים מלוחים', 'קרקרים ומלוחים'] },
-    { name: 'מרקים', icon: '🍲', subs: [
+    { name: 'מרקים', icon: '🍲', img: 'images/cat-soups.jpg', subs: [
       'מרקי ירקות', 'מרקי קטניות', 'מרק עוף וציר', 'מרקי בשר', 'מרקי קרם', 'מרקי דגים', 'מרקים קרים'] },
-    { name: 'תבשילים', icon: '🥘', subs: [
+    { name: 'תבשילים', icon: '🥘', img: 'images/cat-stews.jpg', subs: [
       'תבשילי בשר', 'תבשילי עוף', 'תבשילי קטניות', 'תבשילי ירקות', 'חמין וקדרות',
       'ממולאים', 'קארי ותבשילים אסייתיים', 'תבשילי דגים'] },
-    { name: 'מטוגנים', icon: '🍳', subs: [
+    { name: 'מטוגנים', icon: '🍳', img: 'images/cat-fried.jpg', subs: [
       'שניצלים ומצופים', 'לביבות', 'פלאפל', 'קציצות מטוגנות', 'צ׳יפס וטוגנים',
       'טמפורה', 'סופגניות ומתוקים מטוגנים', 'מאפים מטוגנים'] },
-    { name: 'בשר', icon: '🥩', subs: [
+    { name: 'בשר', icon: '🥩', img: 'images/cat-meat.jpg', subs: [
       'צלי ובשר בתנור', 'על האש וגריל', 'קציצות', 'בשר טחון', 'סטייקים', 'נקניקים ומעושנים'] },
-    { name: 'עוף', icon: '🍗', subs: [
+    { name: 'עוף', icon: '🍗', img: 'images/cat-chicken.jpg', subs: [
       'עוף בתנור', 'עוף על האש', 'חזה עוף', 'כרעיים ושוקיים', 'עוף שלם', 'הודו', 'קציצות עוף'] },
-    { name: 'דגים', icon: '🐟', subs: [
+    { name: 'דגים', icon: '🐟', img: 'images/cat-fish.jpg', subs: [
       'דגים בתנור', 'דגים מטוגנים', 'דגים ברוטב', 'דגים על הגריל', 'סלטי דגים'] },
-    { name: 'פסטה ואטריות', icon: '🍝', subs: [
+    { name: 'פסטה ואטריות', icon: '🍝', img: 'images/cat-pasta.jpg', subs: [
       'פסטה ברוטב', 'פסטה אפויה', 'לזניה', 'ניוקי ורביולי', 'אטריות אסייתיות'] },
-    { name: 'אורז ודגנים', icon: '🍚', subs: [
+    { name: 'אורז ודגנים', icon: '🍚', img: 'images/cat-grains.jpg', subs: [
       'אורז', 'ריזוטו', 'קוסקוס', 'פתיתים', 'בורגול', 'קינואה', 'מג׳דרה'] },
-    { name: 'סלטים', icon: '🥗', subs: [
+    { name: 'סלטים', icon: '🥗', img: 'images/cat-salads.jpg', subs: [
       'סלטי ירקות', 'סלטי עלים', 'סלטי קטניות ודגנים', 'סלטים מבושלים', 'סלטי פירות'] },
-    { name: 'ירקות ותוספות', icon: '🥦', subs: [
+    { name: 'ירקות ותוספות', icon: '🥦', img: 'images/cat-sides.jpg', subs: [
       'ירקות בתנור', 'ירקות מוקפצים', 'תפוחי אדמה ופירה', 'ירקות מאודים', 'קטניות'] },
-    { name: 'ביצים וארוחת בוקר', icon: '🥞', subs: [
+    { name: 'ביצים וארוחת בוקר', icon: '🥞', img: 'images/cat-breakfast.jpg', subs: [
       'שקשוקה', 'חביתות ופריטטות', 'פנקייקים ווופלים', 'דייסות וגרנולה', 'כריכים וטוסטים'] },
-    { name: 'ממרחים ורטבים', icon: '🫙', subs: [
+    { name: 'ממרחים ורטבים', icon: '🫙', img: 'images/cat-spreads.jpg', subs: [
       'חומוס וטחינה', 'ממרחי ירקות', 'ממרחי גבינה', 'ממרחים מתוקים', 'רטבים', 'מטבלים'] },
-    { name: 'משקאות', icon: '🥤', subs: [
+    { name: 'משקאות', icon: '🥤', img: 'images/cat-drinks.jpg', subs: [
       'שייקים', 'מיצים ולימונדות', 'משקאות חמים', 'קוקטיילים'] },
-    { name: 'שימורים וכבושים', icon: '🍓', subs: [
+    { name: 'שימורים וכבושים', icon: '🍓', img: 'images/cat-preserves.jpg', subs: [
       'ריבות ומרמלדות', 'חמוצים וכבושים', 'ליקרים וסירופים'] },
-    { name: 'אחר', icon: '✨', subs: ['כללי'] },
+    { name: 'אחר', icon: '✨', img: 'images/cat-other.jpg', subs: ['כללי'] },
   ].map(c => ({ ...c, subs: c.subs.map(s => (typeof s === 'string' ? { name: s } : s)) }));
 
   const CAT_BY_NAME = new Map(CATEGORIES.map(c => [c.name, c]));
@@ -608,7 +608,7 @@
     app.innerHTML = html;
     window.scrollTo(0, 0);
     const titleEl = app.querySelector('h1');
-    document.title = titleEl ? `${titleEl.textContent} · המטבח שלי` : 'המטבח שלי';
+    document.title = titleEl ? `${titleEl.textContent} · המטבח של אביגיל` : 'המטבח של אביגיל';
   }
 
   /* ---------- Image compression ---------- */

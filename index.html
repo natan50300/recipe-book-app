@@ -6,21 +6,21 @@
   <meta name="theme-color" content="#d81b84">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="המטבח שלי">
+  <meta name="apple-mobile-web-app-title" content="המטבח של אביגיל">
   <link rel="manifest" href="manifest.json?v=2">
   <link rel="icon" type="image/png" sizes="192x192" href="app-icon-cake-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-cake.png">
-  <title>המטבח שלי</title>
+  <title>המטבח של אביגיל</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261208c">
+  <link rel="stylesheet" href="styles.css?v=20261208d">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#/">
       <span class="brand-mark">🥄</span>
-      <span>המטבח שלי</span>
+      <span>המטבח של אביגיל</span>
     </a>
     <a class="btn btn-primary btn-sm" href="#/new">+ מתכון חדש</a>
   </header>
@@ -30,10 +30,10 @@
   <section id="timers" class="dock" aria-label="טיימרים"></section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261208c"></script>
+  <script src="app.js?v=20261208d"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=20261208c').catch(() => {}));
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=20261208d').catch(() => {}));
     }
   </script>
 </body>
