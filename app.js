@@ -121,6 +121,7 @@
   function saveRecipes(list) {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(list));
+      cloudSoon();
       return true;
     } catch {
       toast('אין מקום לשמור. כדאי למחוק תמונה גדולה או לגבות את הספר');
@@ -128,6 +129,26 @@
     }
   }
   const findRecipe = id => loadRecipes().find(r => r.id === id);
+
+  /* ---------- Cloud copy (cloud.js) ---------- */
+  const Cloud = window.RecipeCloud;
+  let cloudTimer;
+  function cloudSoon() {
+    if (!Cloud || !Cloud.enabled()) return;
+    clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(() => Cloud.sync(loadRecipes()), 800);
+  }
+  // On start: refill anything this device has in the cloud but lost locally, then send changes.
+  function cloudStart() {
+    if (!Cloud || !Cloud.enabled()) return;
+    Cloud.pullMine().then(remote => {
+      const local = loadRecipes();
+      const have = new Set(local.map(r => r.id));
+      const missing = remote.filter(r => r && r.id && !have.has(r.id)).map(normalize);
+      if (missing.length) { saveRecipes([...local, ...missing]); render(); }
+      return Cloud.sync(loadRecipes());
+    }).catch(() => {});
+  }
 
   // The book used to start with three example recipes. They are no longer added,
   // and are removed once from devices that still have them. Matched by title and
@@ -284,6 +305,7 @@
         <span class="muted small">המתכונים נשמרים רק בטלפון הזה. כדאי לגבות מדי פעם (בטלפון: לשמור בקבצים או לשלוח לעצמך בוואטסאפ).</span>
         <div class="actions">
           <button class="btn btn-sm" data-action="export">גיבוי מתכונים</button>
+          <a class="btn btn-sm btn-quiet" href="#/admin">ניהול</a>
           <label class="btn btn-sm" style="cursor:pointer">שחזור מגיבוי
             <input type="file" accept="application/json,.json,text/plain" data-action="import" hidden>
           </label>
@@ -353,8 +375,8 @@
   }
 
   let servingsFor = {};
-  function viewRecipe(id) {
-    const r = findRecipe(id);
+  function viewRecipe(id, fromAdmin) {
+    const r = fromAdmin ? normalize(fromAdmin) : findRecipe(id);
     if (!r) return `<a class="back" href="#/">→ חזרה</a><div class="empty"><p>המתכון לא נמצא.</p></div>`;
     const servings = servingsFor[id] ?? r.servings;
     const factor = servings / (r.servings || 1);
@@ -363,7 +385,7 @@
       : initialMark(r);
 
     return `
-      <a class="back" href="#/">→ חזרה</a>
+      <a class="back" href="${fromAdmin ? '#/admin' : '#/'}">→ ${fromAdmin ? 'חזרה לניהול' : 'חזרה'}</a>
       <div class="recipe-hero">${hero}</div>
       <div class="recipe-title">
         <div class="chips">
@@ -373,10 +395,10 @@
           <span class="chip">${esc(r.method)}</span>
         </div>
         <h1>${esc(r.title)}</h1>
-        <div class="actions">
+        ${fromAdmin ? `<p class="muted small">מתוך ${esc(fromAdmin.__device || 'מכשיר')} · לצפייה בלבד</p>` : `<div class="actions">
           <a class="btn btn-sm btn-edit" href="#/edit/${esc(r.id)}">✎ עריכת מתכון</a>
           <button class="btn btn-sm btn-danger" data-action="delete" data-id="${esc(r.id)}">מחיקה</button>
-        </div>
+        </div>`}
       </div>
 
       <div class="stats">
@@ -553,6 +575,61 @@
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
 
+  /* ---------- Admin: every device's recipes ---------- */
+  let adminState = { status: 'idle', user: null, items: [], error: '' };
+  function viewAdmin() {
+    const back = `<a class="back" href="#/">→ חזרה לדף הבית</a>`;
+    if (!Cloud || !Cloud.enabled()) return `${back}<h1>ניהול</h1><div class="empty"><p>הגיבוי בענן עוד לא מחובר.</p></div>`;
+    const st = adminState;
+    if (st.status === 'idle') { adminLoad(); return `${back}<h1>ניהול</h1><p class="muted">טוען…</p>`; }
+    if (st.status === 'loading') return `${back}<h1>ניהול</h1><p class="muted">טוען…</p>`;
+    if (!st.user) return `${back}<h1>ניהול</h1>
+      <p class="muted">כניסה למנהל בלבד. אחרי הכניסה יופיעו כאן כל המתכונים מכל המכשירים.</p>
+      ${st.error ? `<p class="muted small">${esc(st.error)}</p>` : ''}
+      <p><button class="btn btn-primary" data-action="admin-in">כניסה עם גוגל</button></p>`;
+    if (st.status === 'denied') return `${back}<h1>ניהול</h1>
+      <p class="muted">מחובר כ-${esc(st.user.email)}, אבל לחשבון הזה אין הרשאת מנהל.</p>
+      <p><button class="btn" data-action="admin-out">יציאה</button></p>`;
+
+    const groups = new Map();
+    st.items.forEach(x => { if (!groups.has(x.owner)) groups.set(x.owner, []); groups.get(x.owner).push(x); });
+    const sections = [...groups.values()]
+      .map(list => list.sort((a, b) => b.updatedAt - a.updatedAt))
+      .sort((a, b) => b[0].updatedAt - a[0].updatedAt)
+      .map((list, i) => {
+        const live = list.filter(x => !x.deleted);
+        const gone = list.filter(x => x.deleted);
+        const when = t => t ? new Date(t).toLocaleDateString('he-IL') : '';
+        const row = x => `<a class="admin-row ${x.deleted ? 'gone' : ''}" href="#/admin/r/${encodeURIComponent(x.key)}">
+            <strong>${esc(x.recipe.title || 'ללא שם')}</strong>
+            <span class="muted small">${esc(x.recipe.category || '')}${x.recipe.type ? ' · ' + esc(x.recipe.type) : ''} · ${when(x.updatedAt)}${x.deleted ? ' · נמחק' : ''}</span>
+          </a>`;
+        return `<section class="panel admin-group">
+          <h2>${esc(list[0].device || 'מכשיר')} ${groups.size > 1 ? i + 1 : ''} <span class="muted small">· ${live.length} מתכונים</span></h2>
+          ${live.map(row).join('') || '<p class="muted small">אין מתכונים.</p>'}
+          ${gone.length ? `<details><summary class="muted small">נמחקו (${gone.length})</summary>${gone.map(row).join('')}</details>` : ''}
+          <p><button class="btn btn-sm" data-action="admin-backup" data-owner="${esc(list[0].owner)}">הורדת גיבוי של המכשיר הזה</button></p>
+        </section>`;
+      }).join('');
+    return `${back}<h1>ניהול</h1>
+      <p class="muted small">מחובר כ-${esc(st.user.email)} · <button class="linkish" data-action="admin-refresh">רענון</button> · <button class="linkish" data-action="admin-out">יציאה</button></p>
+      ${sections || '<div class="empty"><p>עוד אין מתכונים בענן.</p></div>'}`;
+  }
+  function adminLoad() {
+    adminState = { ...adminState, status: 'loading' };
+    Cloud.adminUser().then(user => {
+      if (!user) { adminState = { status: 'ready', user: null, items: [], error: '' }; return; }
+      return Cloud.listAll().then(items => { adminState = { status: 'ready', user, items, error: '' }; })
+        .catch(() => { adminState = { status: 'denied', user, items: [], error: '' }; });
+    }).catch(() => { adminState = { status: 'ready', user: null, items: [], error: 'אין חיבור לאינטרנט.' }; })
+      .then(() => { if (location.hash.startsWith('#/admin')) render(); });
+  }
+  function adminRecipe(key) {
+    const x = adminState.items.find(i => i.key === key);
+    if (!x) { if (adminState.status === 'idle') adminLoad(); return `<a class="back" href="#/admin">→ חזרה לניהול</a><p class="muted">טוען…</p>`; }
+    return viewRecipe(x.recipe.id, { ...x.recipe, __device: x.device });
+  }
+
   /* ---------- Router ---------- */
   function render() {
     const [path, qs = ''] = location.hash.slice(1).split('?');
@@ -570,6 +647,8 @@
     }
     else if (parts[0] === 'edit' && parts[1]) { const er = findRecipe(parts[1]); if (er) initDraft(er); html = viewForm(parts[1]); }
     else if (parts[0] === 'list') html = viewList(params);
+    else if (parts[0] === 'admin' && parts[1] === 'r' && parts[2]) html = adminRecipe(decodeURIComponent(parts[2]));
+    else if (parts[0] === 'admin') html = viewAdmin();
     else html = viewHome();
 
     app.innerHTML = html;
@@ -603,7 +682,9 @@
   function exportBackup() {
     const data = { app: 'recipe-book', version: 1, exportedAt: new Date().toISOString(), recipes: loadRecipes() };
     const name = `recipes-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    shareOrDownload(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), name);
+  }
+  function shareOrDownload(blob, name) {
     // Phones (esp. iPhone home-screen app): open the share sheet → "Save to Files", WhatsApp, mail.
     const file = typeof File === 'function' ? new File([blob], name, { type: 'application/json' }) : null;
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -750,6 +831,17 @@
       servingsFor[id] = Math.max(1, cur + Number(el.dataset.delta));
       render();
     }
+    else if (action === 'admin-in') {
+      Cloud.adminSignIn().then(() => { adminState.status = 'idle'; render(); })
+        .catch(e => { adminState = { ...adminState, status: 'ready', error: e && e.code === 'auth/popup-closed-by-user' ? '' : 'הכניסה לא הצליחה. נסה שוב.' }; render(); });
+    }
+    else if (action === 'admin-out') { Cloud.adminSignOut().then(() => { adminState = { status: 'idle', user: null, items: [], error: '' }; render(); cloudSoon(); }); }
+    else if (action === 'admin-refresh') { adminState.status = 'idle'; render(); }
+    else if (action === 'admin-backup') {
+      const recipes = adminState.items.filter(x => x.owner === el.dataset.owner && !x.deleted).map(x => x.recipe);
+      const data = { app: 'recipe-book', version: 1, exportedAt: new Date().toISOString(), recipes };
+      shareOrDownload(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `recipes-backup-${new Date().toISOString().slice(0, 10)}.json`);
+    }
     else if (action === 'delete') {
       const id = el.dataset.id;
       const r = findRecipe(id);
@@ -876,4 +968,5 @@
   migrateIfNeeded();
   renderDock();
   render();
+  cloudStart();
 })();
