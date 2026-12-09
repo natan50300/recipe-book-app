@@ -19,10 +19,12 @@
 ## לא נבדק עדיין
 - לא נבדק על אייפון ועל אנדרואיד אמיתיים: התקנה, אייקון והשם "Kitchen".
 
-## סנכרון בענן: הקוד מוכן, Firebase עוד לא הוקם
+## סנכרון בענן: פעיל (2026-12-09)
 - המשתמש החליט: אביגיל לא מתחברת בכלל (כניסה אנונימית ברקע, והמתכונים נשלחים אוטומטית לענן). המשתמש הוא **מנהל**: מתחבר עם גוגל במסך `#/admin` (כפתור "ניהול" בתחתית דף הבית) ורואה את כל המתכונים מכל המכשירים, כולל מתכונים שנמחקו. שם יש גם כפתור גיבוי לכל מכשיר.
 - קבצים: `cloud.js` (Firebase SDK 10.14.1 מ-gstatic, אוסף `recipes`, מזהה מסמך `<uid>_<recipeId>`, השדה `data` הוא JSON כמחרוזת, מחיקה היא רק `deleted:true`), ו-`firebase-config.js` (כרגע `null`, כלומר כבוי).
-- נשאר לעשות: (1) ליצור פרויקט Firebase דרך Claude in Chrome (בלי Analytics), (2) להפעיל Authentication: Anonymous + Google, ולהוסיף לדומיינים המורשים את `natan50300.github.io`, (3) ליצור Firestore ולהגדיר rules: קריאה לבעלים או למנהל (המייל של המשתמש, email_verified); כתיבה רק לבעלים, כשמזהה המסמך מתחיל ב-uid; delete אסור. (4) להכניס את ה-config ל-`firebase-config.js`, להעלות לאתר ולבדוק.
+- הוקם: פרויקט Firebase בשם `avigail-kitchen` (Spark, חינמי, בלי Analytics ובלי Gemini). Auth: Anonymous (בלי auto clean-up!) + Google. דומיין מורשה: natan50300.github.io. Firestore במיקום me-west1 (תל אביב). ה-rules פורסמו, וה-config נמצא ב-`firebase-config.js`. נבדק ב-localhost: כתיבה, קריאה של עצמו, חסימה של listAll למי שאינו מנהל, ומחיקה.
+- לא נבדק עדיין: כניסת מנהל עם גוגל באתר החי, ובאייפון של אביגיל.
+- (היסטוריה) התוכנית המקורית: (1) ליצור פרויקט Firebase דרך Claude in Chrome (בלי Analytics), (2) להפעיל Authentication: Anonymous + Google, ולהוסיף לדומיינים המורשים את `natan50300.github.io`, (3) ליצור Firestore ולהגדיר rules: קריאה לבעלים או למנהל (המייל של המשתמש, email_verified); כתיבה רק לבעלים, כשמזהה המסמך מתחיל ב-uid; delete אסור. (4) להכניס את ה-config ל-`firebase-config.js`, להעלות לאתר ולבדוק.
 - לא לשים את המייל של המשתמש בריפו הציבורי. הוא נכנס רק ל-rules ב-Firebase.
 
 ## רקע שהוחלט קודם
