@@ -16,6 +16,7 @@
 - המתכונים נשמרים **בטלפון של אביגיל** (localStorage, המפתח `recipe-book.v1`), לא בשרת. בדף הבית יש כפתורי גיבוי ושחזור.
 
 ## מבנה
+- **ענן (Firebase `avigail-kitchen`)**: `cloud.js` + `firebase-config.js`. כל מכשיר נכנס אנונימית ושולח את המתכונים שלו ל-Firestore. המנהל (המשתמש, דרך Google) רואה הכול ב-`#/admin`. ה-rules נמצאים רק ב-Firebase console ולא בריפו, כי יש בהם את המייל של המשתמש. ב-console נכנסים עם Claude in Chrome.
 - `index.html`, `app.js` (כל הלוגיקה, ניווט עם hash), `styles.css` (שכבות שנוספו בסוף הקובץ; הכלל האחרון גובר), `sw.js` (service worker), `manifest.json`.
 - `images/`: תמונות קטגוריות (`cat-*.jpg`), ורקע הכותרת `hero-foods.jpg`.
 - אייקונים: `app-icon-cake-*.png`, `apple-touch-icon-cake.png` (RGB, בלי שקיפות, בשביל אייפון).
