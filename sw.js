@@ -1,6 +1,6 @@
 // Offline cache for the recipe book app shell.
-const CACHE = 'recipe-book-v33';
-const ASSETS = ['./', './index.html', './styles.css?v=20261209a', './app.js?v=20261209a', './cloud.js?v=20261209a', './firebase-config.js?v=20261209a', './manifest.json?v=5',
+const CACHE = 'recipe-book-v34';
+const ASSETS = ['./', './index.html', './styles.css?v=20261229a', './app.js?v=20261229a', './cloud.js?v=20261229a', './firebase-config.js?v=20261229a', './manifest.json?v=5',
   './app-icon-cake-192.png', './app-icon-cake-512.png', './images/hero-foods.jpg'];
 
 self.addEventListener('install', e => {
@@ -8,7 +8,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+    Promise.all(keys.filter(k => k.startsWith('recipe-book-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Network first: always get the latest version when online, fall back to cache offline.
 self.addEventListener('fetch', e => {
